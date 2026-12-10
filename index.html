@@ -1,0 +1,1353 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Portfolio d'Even Hamon, étudiant EFREI Paris en marketing digital et e-commerce : projets, études de cas et expériences. Recherche un stage du 28 avril au 18 juin 2027.">
+<meta property="og:title" content="Even Hamon · Portfolio">
+<meta property="og:description" content="Marketing digital, e-commerce et projets concrets. Stage du 28 avril au 18 juin 2027.">
+<meta property="og:image" content="img/portrait.jpg">
+<title>Portfolio Even Hamon</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Manrope:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: one fixed WebGL scene sits behind the whole page. Light sections slide over it like sheets of paper; dark sections let the 3D show through. Each project card opens a full-screen case study. */
+:root{
+  --navy:#16243f; --navy-deep:#0b1429; --navy-soft:#1f3058;
+  --paper:#ffffff; --pale:#f1f4f9; --line:#d5dbe5; --line-dark:rgba(255,255,255,.14);
+  --ink:#16243f; --ink-2:#374151; --ink-3:#4b5563; --muted:#aab4c5; --snow:#eef2f9;
+  --accent:#c2410c; --accent-bright:#fb923c; --accent-deep:#9a3412; --cream:#f6efe4;
+  --display:'Manrope',system-ui,-apple-system,sans-serif;
+  --body:'Source Sans 3',system-ui,-apple-system,sans-serif;
+  --script:'Allura','Brush Script MT',cursive;
+  --gl:max(16px,env(safe-area-inset-left,0px));
+  --gr:max(16px,env(safe-area-inset-right,0px));
+  --ease:cubic-bezier(.16,1,.3,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--navy);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--navy);color:var(--snow);font-family:var(--body);font-size:18px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body.case-open{overflow:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3,h4{margin:0;font-family:var(--display);font-weight:800;text-wrap:balance}
+p{margin:0}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--accent-bright);outline-offset:3px}
+
+/* ---------- scene / overlays ---------- */
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#grain{position:fixed;inset:0;z-index:40;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:200px 200px}
+#progress{position:fixed;left:0;right:0;top:0;height:3px;z-index:60;background:var(--accent-bright);transform-origin:left;transform:scaleX(0);pointer-events:none}
+#cur,#ring{position:fixed;left:0;top:0;z-index:120;pointer-events:none;border-radius:50%;mix-blend-mode:difference;display:none}
+#cur{width:8px;height:8px;background:#fff}
+#ring{width:40px;height:40px;border:1.5px solid #fff;transition:width .3s var(--ease),height .3s var(--ease),opacity .3s}
+#ring.big{width:76px;height:76px;opacity:.9}
+@media (pointer:fine){#cur,#ring{display:block}}
+html.has-cursor,html.has-cursor a,html.has-cursor button{cursor:none}
+
+#loader{position:fixed;inset:0;z-index:100;background:var(--navy-deep);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding-left:var(--gl);padding-right:var(--gr)}
+.loader-name{font-family:var(--display);font-weight:800;font-size:clamp(44px,9vw,120px);letter-spacing:-.04em;line-height:1;color:#fff;display:flex;overflow:hidden}
+.loader-name span{display:inline-block}
+.loader-name .dot{color:var(--accent-bright)}
+.loader-count{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.2em;color:var(--muted);font-variant-numeric:tabular-nums}
+.loader-bar{width:min(320px,70vw);height:2px;background:var(--line-dark);overflow:hidden}
+.loader-bar i{display:block;height:100%;background:var(--accent-bright);transform-origin:left;transform:scaleX(0)}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:70;display:flex;justify-content:center;padding-left:var(--gl);padding-right:var(--gr);transition:transform .5s var(--ease),opacity .4s}
+.nav.hide{transform:translateY(-140%);opacity:0}
+.nav-pill{display:flex;align-items:center;gap:6px 22px;padding:8px 10px 8px 20px;border-radius:999px;background:rgba(11,20,41,.55);border:1px solid var(--line-dark);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);box-shadow:0 10px 40px rgba(0,0,0,.25);max-width:100%}
+.brand{font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:-.01em;text-decoration:none;color:#fff;padding:8px 0;white-space:nowrap}
+.brand b{color:var(--accent-bright)}
+.nav-links{display:flex;gap:4px;align-items:center}
+.nav-links a{font-family:var(--display);font-weight:700;font-size:14px;color:var(--snow);text-decoration:none;padding:10px 12px;border-radius:999px;transition:background .25s,color .25s;white-space:nowrap}
+.nav-links a:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-cta{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--accent);color:#fff;font-family:var(--display);font-weight:800;font-size:14px;text-decoration:none;transition:background .25s;white-space:nowrap}
+.nav-cta:hover{background:var(--accent-bright);color:var(--navy-deep)}
+@media (max-width:820px){.nav-links{display:none}}
+
+/* ---------- shared ---------- */
+main{position:relative;z-index:1}
+.wrap{max-width:1240px;margin:0 auto;padding-left:var(--gl);padding-right:var(--gr);padding-block:clamp(80px,10vw,140px)}
+.sec{position:relative}
+.sec.light{background:var(--paper);color:var(--ink-2)}
+.sec.pale{background:var(--pale);color:var(--ink-2)}
+.sec.dark{background:transparent;color:var(--snow)}
+.sec.dark::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,20,41,.55),rgba(11,20,41,.15) 30%,rgba(11,20,41,.15) 70%,rgba(11,20,41,.6));pointer-events:none}
+.sec .wrap{position:relative}
+.eyebrow{display:flex;align-items:center;gap:14px;font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.dark .eyebrow{color:var(--accent-bright)}
+.eyebrow i{display:block;width:56px;height:1px;background:currentColor;opacity:.5;transform-origin:left}
+.sec-head{display:flex;flex-direction:column;gap:16px;margin-bottom:clamp(40px,5vw,64px)}
+.sec-head h2{font-size:clamp(36px,4.8vw,66px);line-height:1.02;letter-spacing:-.035em;color:var(--ink)}
+.dark .sec-head h2{color:#fff}
+.sec-head p{max-width:40em;font-size:19px;color:var(--ink-3)}
+.dark .sec-head p{color:var(--muted)}
+.w{display:inline-block;white-space:nowrap;perspective:700px}
+.c{display:inline-block;transform-style:preserve-3d;transform-origin:50% 100%}
+
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 26px;border-radius:999px;font-family:var(--display);font-weight:800;font-size:16px;text-decoration:none;border:1px solid transparent;cursor:pointer;will-change:transform;transition:background .3s,color .3s,border-color .3s,box-shadow .3s}
+.btn svg{width:18px;height:18px;flex:0 0 auto}
+.btn-fill{background:var(--accent);color:#fff;box-shadow:0 12px 40px rgba(194,65,12,.35)}
+.btn-fill:hover{background:var(--accent-bright);color:var(--navy-deep);box-shadow:0 16px 50px rgba(251,146,60,.45)}
+.btn-ghost{background:rgba(255,255,255,.04);color:#fff;border-color:rgba(255,255,255,.28)}
+.btn-ghost:hover{background:#fff;color:var(--navy);border-color:#fff}
+.btn-light{background:#fff;color:var(--navy)}
+.btn-light:hover{background:var(--accent-bright);color:var(--navy-deep)}
+.btn .arrow{transition:transform .35s var(--ease)}
+.btn:hover .arrow{transform:translate(3px,-3px)}
+
+/* ---------- hero ---------- */
+.hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+.hero::before{background:radial-gradient(900px 600px at 18% 40%,rgba(11,20,41,.75),transparent 70%),linear-gradient(180deg,rgba(11,20,41,.35),transparent 40%,rgba(11,20,41,.55))}
+.hero .wrap{padding-block:clamp(120px,15vw,160px) clamp(60px,8vw,100px);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);gap:clamp(32px,5vw,72px);align-items:center;width:100%}
+.hero-copy{display:flex;flex-direction:column;gap:22px;min-width:0}
+.hero-title{font-size:clamp(60px,10.5vw,152px);line-height:.9;letter-spacing:-.045em;color:#fff;display:flex;flex-direction:column}
+.hero-title .w{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.hero-title .c{will-change:transform}
+.hero-sub{font-family:var(--display);font-weight:700;font-size:clamp(17px,1.7vw,22px);color:var(--accent-bright)}
+.hero-lead{max-width:34em;font-size:clamp(17px,1.5vw,20px);color:var(--snow);opacity:.88}
+.pills{display:flex;flex-wrap:wrap;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:9px;padding:10px 18px;border-radius:999px;border:1px solid var(--line-dark);background:rgba(255,255,255,.06);backdrop-filter:blur(8px);font-family:var(--display);font-weight:700;font-size:15px;color:#fff}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent-bright);box-shadow:0 0 12px var(--accent-bright)}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.hero-visual{position:relative;min-width:0;display:flex;justify-content:center}
+.tilt{position:relative;width:min(100%,420px);perspective:1200px;--rx:0deg;--ry:0deg;--px:50%;--py:50%}
+.tilt-inner{position:relative;border-radius:26px;overflow:hidden;aspect-ratio:4/5;background:var(--navy-soft);transform:rotateX(var(--rx)) rotateY(var(--ry));transform-style:preserve-3d;transition:transform .15s ease-out;box-shadow:0 40px 90px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08) inset}
+.tilt-inner img{width:100%;height:100%;object-fit:cover;object-position:50% 35%;transform:scale(1.04)}
+.tilt-inner .shine{position:absolute;inset:0;background:radial-gradient(420px 420px at var(--px) var(--py),rgba(255,255,255,.28),transparent 60%);mix-blend-mode:soft-light;opacity:.9;pointer-events:none}
+.tilt-inner .frame{position:absolute;inset:14px;border:1px solid rgba(255,255,255,.22);border-radius:16px;pointer-events:none}
+.badge{position:absolute;left:-18px;bottom:36px;display:flex;flex-direction:column;gap:2px;padding:16px 20px;border-radius:16px;background:#fff;color:var(--navy);box-shadow:0 24px 60px rgba(0,0,0,.4);animation:floaty 5s ease-in-out infinite}
+.badge .k{font-family:var(--display);font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.badge .v{font-family:var(--display);font-weight:800;font-size:16px}
+.badge .s{font-size:15px;color:var(--ink-3)}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.orbit-tag{position:absolute;right:-12px;top:28px;padding:10px 16px;border-radius:999px;background:var(--accent);color:#fff;font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.08em;box-shadow:0 16px 40px rgba(194,65,12,.45);animation:floaty 6s ease-in-out 1s infinite}
+.scroll-hint{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+.scroll-hint i{display:block;width:1px;height:48px;background:linear-gradient(180deg,var(--accent-bright),transparent);animation:drop 1.8s ease-in-out infinite;transform-origin:top}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media (max-width:900px){
+  .hero .wrap{grid-template-columns:1fr;padding-top:120px}
+  .hero-visual{order:-1}
+  .tilt{width:min(78%,340px)}
+  .badge{left:-8px;bottom:22px;padding:12px 16px}
+  .scroll-hint{display:none}
+}
+
+/* ---------- marquee ---------- */
+.marquee-clip{position:relative;z-index:2;overflow:hidden;margin:-14px 0;padding:14px 0}
+.marquee{position:relative;background:var(--accent);color:#fff;overflow:hidden;padding:18px 0;transform:rotate(-1.2deg) scale(1.03);box-shadow:0 20px 60px rgba(194,65,12,.3)}
+.marquee .track{display:flex;gap:0;width:max-content;animation:marq 28s linear infinite;will-change:transform}
+.marquee span{display:inline-flex;align-items:center;gap:28px;padding-right:28px;font-family:var(--display);font-weight:800;font-size:clamp(20px,2.4vw,30px);letter-spacing:-.01em;white-space:nowrap}
+.marquee span::after{content:"";width:10px;height:10px;border-radius:50%;background:#fff;opacity:.9}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* ---------- project cards ---------- */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.filter{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:var(--display);font-weight:700;font-size:14px;cursor:pointer;transition:background .3s,color .3s,border-color .3s}
+.filter[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.pcard{position:relative;display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:var(--paper);border:1px solid var(--line);text-decoration:none;color:var(--ink-2);perspective:1000px;--rx:0deg;--ry:0deg;--px:50%;--py:50%;transition:box-shadow .4s}
+.pcard:hover{box-shadow:0 40px 80px rgba(22,36,63,.18)}
+.pcard.is-hidden{display:none}
+.pcard-inner{display:flex;flex-direction:column;height:100%;transform:rotateX(var(--rx)) rotateY(var(--ry));transform-style:preserve-3d;transition:transform .15s ease-out}
+.cover{position:relative;aspect-ratio:4/3;max-width:100%;overflow:hidden;background:var(--navy);display:flex;align-items:flex-end;padding:22px}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
+.pcard:hover .cover img{transform:scale(1.06)}
+.cover .mono{position:absolute;right:-6px;top:-24px;font-family:var(--display);font-weight:800;font-size:200px;line-height:1;letter-spacing:-.08em;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.18);pointer-events:none;transition:transform .9s var(--ease)}
+.pcard:hover .cover .mono{transform:translate(-10px,10px) rotate(-4deg)}
+.cover .ic{position:relative;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);color:#fff}
+.cover .ic svg{width:30px;height:30px}
+.cover.c-orange{background:linear-gradient(135deg,var(--accent-deep),var(--accent))}
+.cover.c-navy{background:linear-gradient(135deg,var(--navy-deep),var(--navy-soft))}
+.cover.c-cream{background:linear-gradient(135deg,#e9dfcf,var(--cream))}
+.cover.c-cream .mono{-webkit-text-stroke:1.5px rgba(22,36,63,.18)}
+.cover.c-cream .ic{background:rgba(22,36,63,.08);border-color:rgba(22,36,63,.14);color:var(--navy)}
+.cover.c-blue{background:linear-gradient(135deg,#1f3058,#2b4a87)}
+.cover .ctag{position:absolute;left:22px;top:22px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--navy);font-family:var(--display);font-weight:800;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.pbody{display:flex;flex-direction:column;gap:10px;padding:24px 26px 26px;flex:1}
+.pmeta{display:flex;flex-wrap:wrap;gap:6px 14px;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.pbody h3{font-size:24px;letter-spacing:-.025em;color:var(--ink);transition:transform .5s var(--ease)}
+.pcard:hover .pbody h3{transform:translateX(6px)}
+.pbody p{font-size:16px;color:var(--ink-2)}
+.pmore{margin-top:auto;padding-top:14px;display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:14px;color:var(--ink)}
+.pmore i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);transition:background .3s,color .3s,transform .5s var(--ease)}
+.pmore svg{width:16px;height:16px}
+.pcard:hover .pmore i{background:var(--navy);color:#fff;transform:rotate(-45deg)}
+.pcard .shine{position:absolute;inset:0;background:radial-gradient(500px 500px at var(--px) var(--py),rgba(255,255,255,.3),transparent 55%);pointer-events:none;opacity:0;transition:opacity .4s}
+.pcard:hover .shine{opacity:1}
+@media (max-width:1000px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.pgrid{grid-template-columns:1fr}}
+
+/* school cards (smaller) */
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px}
+.scard{display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:20px;text-decoration:none;color:var(--snow);transition:transform .5s var(--ease),background .3s,border-color .3s}
+.scard:hover{transform:translateY(-6px);background:rgba(255,255,255,.1);border-color:rgba(251,146,60,.5)}
+.scard .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.scard .mod{font-family:var(--display);font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-bright)}
+.scard .yr{font-size:13px;color:var(--muted)}
+.scard h3{font-size:20px;letter-spacing:-.02em;color:#fff}
+.scard p{font-size:15px;color:var(--muted)}
+.scard .go{margin-top:auto;padding-top:8px;display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:13px;color:#fff}
+.scard .go svg{width:14px;height:14px;transition:transform .35s var(--ease)}
+.scard:hover .go svg{transform:translate(3px,-3px)}
+@media (max-width:900px){.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.sgrid{grid-template-columns:1fr}}
+
+/* ---------- efrei ---------- */
+.efrei-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:start}
+.logo-card{position:relative;perspective:1000px;--rx:0deg;--ry:0deg}
+.logo-card .lc{display:flex;align-items:center;justify-content:center;padding:48px 36px;border-radius:22px;background:#fff;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .15s ease-out;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.logo-card img{width:100%;max-width:380px;height:auto}
+.info{display:flex;flex-direction:column;gap:8px;margin-top:24px}
+.info .t{font-family:var(--display);font-weight:800;font-size:21px;color:#fff}
+.info .s{color:var(--muted)}
+.glass{border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line-dark);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.efrei-text{display:flex;flex-direction:column;gap:16px}
+.efrei-text p{color:var(--snow);opacity:.9;font-size:18px;max-width:40em}
+@media (max-width:900px){.efrei-grid{grid-template-columns:1fr}}
+
+.h-pin{position:relative;overflow:hidden}
+@media (min-width:900px){.h-pin{min-height:100svh;display:flex;align-items:center}}
+.h-track{display:flex;gap:28px;padding:40px var(--gr) 60px var(--gl);width:max-content;will-change:transform}
+.h-track .lead{flex:0 0 auto;width:min(80vw,520px);display:flex;flex-direction:column;justify-content:center;gap:16px}
+.h-track .lead h3{font-size:clamp(32px,4vw,56px);letter-spacing:-.035em;color:#fff;line-height:1.02}
+.h-track .lead p{color:var(--muted);font-size:19px;max-width:30em}
+.year{flex:0 0 auto;width:min(82vw,540px);min-height:460px;padding:36px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;position:relative;overflow:hidden;transition:transform .5s var(--ease),border-color .4s}
+.year:hover{transform:translateY(-10px);border-color:rgba(251,146,60,.5)}
+.year .big{position:absolute;right:14px;top:-26px;font-family:var(--display);font-weight:800;font-size:220px;line-height:1;letter-spacing:-.08em;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.14)}
+.year .yr{font-family:var(--display);font-weight:700;font-size:14px;color:var(--accent-bright);display:flex;align-items:center;gap:10px}
+.year .tag{padding:4px 10px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:800}
+.year h3{font-size:clamp(26px,3vw,36px);letter-spacing:-.03em;color:#fff}
+.year p{color:var(--muted);font-size:17px}
+.year ul{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.year li{padding:7px 12px;border-radius:999px;border:1px solid var(--line-dark);font-size:14px;font-weight:600;color:#fff}
+.year.next{border-style:dashed}
+.h-progress{position:absolute;left:var(--gl);right:var(--gr);bottom:28px;height:1px;background:var(--line-dark)}
+.h-progress i{display:block;height:100%;background:var(--accent-bright);transform-origin:left;transform:scaleX(0)}
+@media (max-width:899px){
+  .h-track{flex-direction:column;width:auto;max-width:1240px;margin:0 auto}
+  .h-track .lead,.year{width:auto}
+  .year{min-height:0;padding-top:120px}
+  .h-progress{display:none}
+}
+
+/* ---------- parcours ---------- */
+.xp{display:flex;flex-direction:column;border-bottom:1px solid var(--line)}
+.xp-row{position:relative;display:grid;grid-template-columns:220px minmax(0,1fr) auto;gap:10px 40px;padding:36px 0;align-items:start;text-decoration:none;color:inherit}
+.xp-row::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--line);transform-origin:left}
+.xp-row::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--accent);transform-origin:left;transform:scaleX(0);transition:transform .6s var(--ease)}
+.xp-row:hover::after{transform:scaleX(1)}
+.xp-date{font-family:var(--display);font-weight:700;font-size:15px;color:var(--accent);padding-top:6px}
+.xp-body{display:flex;flex-direction:column;gap:6px;min-width:0}
+.xp-body h3{font-size:clamp(26px,3vw,40px);letter-spacing:-.03em;color:var(--ink);transition:transform .5s var(--ease)}
+.xp-row:hover .xp-body h3{transform:translateX(10px)}
+.xp-body .org{font-weight:700;color:var(--ink)}
+.xp-body p{max-width:46em;color:var(--ink-2)}
+.xp-arrow{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--ink);transition:background .3s,color .3s,transform .5s var(--ease)}
+.xp-arrow svg{width:20px;height:20px}
+.xp-row:hover .xp-arrow{background:var(--navy);color:#fff;transform:rotate(-45deg)}
+#float-img{position:fixed;left:0;top:0;width:260px;aspect-ratio:4/3;border-radius:16px;overflow:hidden;pointer-events:none;z-index:30;opacity:0;transform:translate(-50%,-50%) rotate(-4deg) scale(.85);transition:opacity .35s,transform .5s var(--ease);box-shadow:0 30px 60px rgba(22,36,63,.3);display:none}
+#float-img.on{opacity:1;transform:translate(-50%,-50%) rotate(-4deg) scale(1)}
+#float-img img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;opacity:0;transition:opacity .3s}
+#float-img img.show{opacity:1}
+@media (pointer:fine){#float-img{display:block}}
+@media (max-width:760px){.xp-row{grid-template-columns:1fr;gap:6px}.xp-arrow{display:none}}
+
+/* ---------- compétences ---------- */
+.skills{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center}
+.skill-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.skill{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;padding:26px;border-radius:20px;background:var(--paper);border:1px solid var(--line);transition:transform .5s var(--ease),box-shadow .4s}
+.skill:hover{transform:translateY(-6px);box-shadow:0 30px 60px rgba(22,36,63,.14)}
+.skill::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
+.skill:hover::after{transform:scaleX(1)}
+.skill h3{font-size:19px;letter-spacing:-.01em;color:var(--ink)}
+.skill p{font-size:16px;color:var(--ink-2)}
+.sphere-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+#sphere{position:relative;width:min(100%,440px);aspect-ratio:1;max-width:100%;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(22,36,63,.06),transparent 70%)}
+#sphere span{position:absolute;left:0;top:0;padding:8px 14px;border-radius:999px;background:var(--paper);border:1px solid var(--line);font-family:var(--display);font-weight:700;font-size:14px;color:var(--ink);white-space:nowrap;will-change:transform,opacity;transform:translate(-50%,-50%)}
+#sphere span.hot{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sphere-cap{font-family:var(--display);font-weight:800;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3)}
+.langs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:40px}
+.langs .lab{font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink);margin-right:8px}
+.lang{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;background:var(--paper);border:1px solid var(--line);font-weight:600;color:var(--ink)}
+.lang b{font-family:var(--display);font-weight:800;color:var(--accent)}
+@media (max-width:900px){.skills{grid-template-columns:1fr}.skill-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.skill-grid{grid-template-columns:1fr}}
+
+/* ---------- contact ---------- */
+.contact{min-height:90svh;display:flex;align-items:center}
+.contact::before{background:linear-gradient(180deg,rgba(11,20,41,.7),rgba(11,20,41,.25) 40%,rgba(11,20,41,.85))}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:48px;align-items:end;width:100%}
+.contact h2{font-size:clamp(40px,6vw,88px);line-height:.98;letter-spacing:-.04em;color:#fff}
+.contact-copy{display:flex;flex-direction:column;gap:22px;min-width:0}
+.contact-copy .lead{font-size:clamp(18px,1.6vw,21px);color:var(--muted);max-width:34em}
+.email-box{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 10px 10px 22px;border-radius:999px;width:fit-content;max-width:100%}
+.email-box code{font-family:var(--display);font-weight:700;font-size:clamp(15px,1.5vw,19px);color:#fff;word-break:break-all}
+.copy{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line-dark);background:transparent;color:#fff;font-family:var(--display);font-weight:700;font-size:14px;cursor:pointer;transition:background .3s,color .3s}
+.copy:hover{background:#fff;color:var(--navy)}
+.copy svg{width:16px;height:16px}
+.loc{color:var(--muted);font-size:16px}
+.sign{display:flex;flex-direction:column;align-items:flex-end;gap:8px;text-align:right}
+.signature{font-family:var(--script);font-size:clamp(64px,8vw,116px);line-height:1;color:#fff;white-space:nowrap}
+.signature .c{display:inline-block}
+.sign small{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.sign .stamp{width:120px;height:120px;border-radius:50%;border:1px solid var(--line-dark);display:grid;place-items:center;position:relative;margin-bottom:10px}
+.sign .stamp svg{width:110px;height:110px;animation:spin 14s linear infinite}
+.sign .stamp .ctr{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--accent-bright);box-shadow:0 0 20px var(--accent-bright)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:900px){.contact .wrap{grid-template-columns:1fr}.sign{align-items:flex-start;text-align:left}}
+
+footer{position:relative;z-index:1;background:var(--navy-deep);border-top:1px solid var(--line-dark)}
+footer .wrap{padding-block:18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;font-size:14px;color:var(--muted)}
+footer a{color:var(--muted);text-decoration:none;font-weight:700;padding:10px 0;transition:color .3s}
+footer a:hover{color:#fff}
+
+/* ---------- case study overlay ---------- */
+.case{position:fixed;inset:0;z-index:90;background:var(--paper);color:var(--ink-2);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;color-scheme:light}
+.case[hidden]{display:none}
+.case-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) var(--gr) 10px var(--gl);background:rgba(11,20,41,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line-dark);color:#fff}
+.case-bar .back{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px 0 10px;border-radius:999px;border:1px solid var(--line-dark);background:transparent;color:#fff;font-family:var(--display);font-weight:800;font-size:14px;cursor:pointer;transition:background .3s,color .3s}
+.case-bar .back:hover{background:#fff;color:var(--navy)}
+.case-bar .back svg{width:18px;height:18px}
+.case-bar .count{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.2em;color:var(--muted);font-variant-numeric:tabular-nums}
+.case-bar .pn{display:flex;gap:6px}
+.case-bar .pn button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line-dark);background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer;transition:background .3s,color .3s}
+.case-bar .pn button:hover{background:#fff;color:var(--navy)}
+.case-bar .pn button svg{width:18px;height:18px}
+.case-hero{position:relative;background:var(--navy);color:#fff;overflow:hidden}
+.case-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(800px 500px at 85% 20%,rgba(194,65,12,.45),transparent 65%),radial-gradient(600px 400px at 10% 90%,rgba(43,74,135,.6),transparent 60%)}
+.case-hero .mono{position:absolute;right:-20px;bottom:-60px;font-family:var(--display);font-weight:800;font-size:clamp(200px,32vw,420px);line-height:1;letter-spacing:-.08em;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.12);pointer-events:none}
+.case-hero .wrap{position:relative;padding-block:clamp(56px,8vw,96px) clamp(48px,6vw,72px);display:flex;flex-direction:column;gap:22px}
+.case-hero h1{font-size:clamp(40px,6.5vw,92px);line-height:.96;letter-spacing:-.04em;color:#fff;max-width:14em}
+.case-hero .lead{font-size:clamp(18px,1.7vw,23px);color:var(--snow);opacity:.9;max-width:36em}
+.case-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:10px}
+.fact{padding:16px 18px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--line-dark)}
+.fact b{display:block;font-family:var(--display);font-weight:800;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-bright);margin-bottom:6px}
+.fact span{font-size:16px;color:#fff}
+.case-body .wrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:56px;align-items:start;padding-block:clamp(48px,6vw,80px)}
+.case-aside{position:sticky;top:calc(80px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:22px}
+.case-aside h4{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink)}
+.toc{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
+.toc a{display:block;padding:8px 12px;border-radius:10px;font-family:var(--display);font-weight:700;font-size:14px;color:var(--ink-3);text-decoration:none;border-left:2px solid var(--line);border-radius:0 10px 10px 0;transition:color .3s,border-color .3s,background .3s}
+.toc a:hover,.toc a.on{color:var(--ink);border-left-color:var(--accent);background:var(--pale)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--pale);font-family:var(--display);font-weight:700;font-size:13px;color:var(--ink)}
+.case-main{display:flex;flex-direction:column;gap:clamp(36px,5vw,56px);min-width:0}
+.cs{display:flex;flex-direction:column;gap:14px;scroll-margin-top:90px}
+.cs h2{font-size:clamp(26px,3vw,38px);letter-spacing:-.03em;color:var(--ink);display:flex;align-items:baseline;gap:14px}
+.cs h2::before{content:attr(data-n);font-size:13px;letter-spacing:.16em;color:var(--accent);font-weight:800}
+.cs p{max-width:62ch;font-size:18px;color:var(--ink-2)}
+.cs ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;max-width:66ch}
+.cs li{position:relative;padding-left:26px;font-size:17px;color:var(--ink-2)}
+.cs li::before{content:"";position:absolute;left:0;top:.62em;width:12px;height:2px;background:var(--accent)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:0;padding:0;list-style:none;counter-reset:st}
+.steps li{counter-increment:st;display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:16px;background:var(--pale);border:1px solid var(--line);font-size:16px;color:var(--ink-2)}
+.steps li::before{content:counter(st,decimal-leading-zero);font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.14em;color:var(--accent)}
+.steps li b{font-family:var(--display);font-weight:800;font-size:17px;color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.kpis li{display:flex;flex-direction:column;gap:4px;padding:20px;border-radius:16px;background:var(--navy);color:#fff}
+.kpis li b{font-family:var(--display);font-weight:800;font-size:clamp(26px,3vw,40px);letter-spacing:-.03em;line-height:1;color:var(--accent-bright);font-variant-numeric:tabular-nums}
+.kpis li span{font-size:14px;color:var(--muted)}
+.quote{padding:26px 30px;border-radius:20px;background:var(--cream);color:var(--ink);font-family:var(--display);font-weight:700;font-size:clamp(19px,2vw,24px);line-height:1.35;letter-spacing:-.01em;border-left:4px solid var(--accent);max-width:60ch}
+.docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.doc{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:16px;border:1px dashed var(--line);background:var(--paper);color:var(--ink-3);font-size:15px}
+.doc svg{width:22px;height:22px;flex:0 0 auto;color:var(--accent)}
+.doc b{display:block;font-family:var(--display);font-weight:800;font-size:15px;color:var(--ink)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.gallery figure{position:relative;margin:0;border-radius:16px;overflow:hidden;background:var(--pale);aspect-ratio:4/3;max-width:100%}
+.gallery img{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
+.gallery figure:hover img{transform:scale(1.04)}
+.gallery figcaption{position:absolute;left:10px;bottom:10px;padding:5px 11px;border-radius:999px;background:rgba(11,20,41,.82);color:#fff;font-family:var(--display);font-weight:800;font-size:11px;letter-spacing:.08em;text-transform:uppercase;pointer-events:none}
+.placeholder{display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;height:100%;font-family:var(--display);font-weight:700;font-size:14px;color:var(--ink-3);border:1px dashed var(--line);border-radius:16px}
+.gallery figure.wide{grid-column:1/-1;aspect-ratio:16/9;background:#000}
+.gallery video{width:100%;height:100%;display:block;background:#000}
+.gallery figure.wide figcaption{bottom:auto;top:10px}
+.gallery figure.wide.four3{aspect-ratio:4/3;background:var(--pale)}
+.sthumb{border-radius:12px;overflow:hidden;aspect-ratio:16/9;max-width:100%;background:var(--navy-deep)}
+.sthumb img{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
+.scard:hover .sthumb img{transform:scale(1.06)}
+.case-next{background:var(--navy);color:#fff}
+.case-next .wrap{padding-block:clamp(48px,6vw,80px);display:flex;flex-direction:column;gap:12px;cursor:pointer}
+.case-next .k{font-family:var(--display);font-weight:800;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent-bright)}
+.case-next .n{font-size:clamp(32px,5vw,64px);letter-spacing:-.035em;color:#fff;display:flex;align-items:center;gap:18px;transition:transform .5s var(--ease)}
+.case-next .wrap:hover .n{transform:translateX(12px)}
+.case-next .n svg{width:.9em;height:.9em;flex:0 0 auto}
+@media (max-width:900px){.case-body .wrap{grid-template-columns:1fr;gap:36px}.case-aside{position:static}.toc{display:none}.case-bar .count{display:none}}
+
+@media (prefers-reduced-motion:reduce){
+  .marquee .track,.badge,.orbit-tag,.scroll-hint i,.sign .stamp svg{animation:none}
+  *{transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div id="progress" aria-hidden="true"></div>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="grain" aria-hidden="true"></div>
+<div id="cur" aria-hidden="true"></div>
+<div id="ring" aria-hidden="true"></div>
+<div id="float-img" aria-hidden="true"><img data-k="shop" src="img/boutique.jpg" alt=""><img data-k="box" src="img/colis.jpg" alt=""></div>
+
+<div id="loader" aria-hidden="true">
+  <div class="loader-name"><span>E</span><span>v</span><span>e</span><span>n</span><span>&nbsp;</span><span>H</span><span>a</span><span>m</span><span>o</span><span>n</span><span class="dot">.</span></div>
+  <div class="loader-count"><span id="count">0</span> %</div>
+  <div class="loader-bar"><i id="bar"></i></div>
+</div>
+
+<header class="nav" id="nav">
+  <div class="nav-pill">
+    <a href="#top" class="brand">Even Hamon<b>.</b></a>
+    <nav class="nav-links" aria-label="Navigation principale">
+      <a href="#projets">Projets</a>
+      <a href="#efrei">École</a>
+      <a href="#parcours">Parcours</a>
+      <a href="#competences">Compétences</a>
+    </nav>
+    <a href="#contact" class="nav-cta magnetic">Me contacter</a>
+  </div>
+</header>
+
+<main>
+
+<section class="sec dark hero" id="top">
+  <div class="wrap">
+    <div class="hero-copy">
+      <p class="eyebrow"><span>Portfolio · EFREI Paris</span><i></i></p>
+      <h1 class="hero-title" id="hero-title">Even Hamon</h1>
+      <p class="hero-sub">Business · Marketing digital · Projets qui tournent vraiment</p>
+      <p class="hero-lead">Étudiant en 2ᵉ année de Bachelor à l'EFREI Paris. Micro-entreprise de revente en ligne, boutique TikTok Shop en lancement, série TikTok produite à l'IA, jeu Roblox en développement : chaque projet est détaillé ici, du contexte au résultat.</p>
+      <div class="pills">
+        <span class="pill">Curieux</span>
+        <span class="pill">Organisé</span>
+        <span class="pill">Pertinent</span>
+      </div>
+      <div class="cta-row">
+        <a href="#projets" class="btn btn-fill magnetic">Voir les projets<svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></a>
+        <a href="#contact" class="btn btn-ghost magnetic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>Me contacter</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="tilt" data-tilt>
+        <div class="tilt-inner">
+          <img src="img/portrait.jpg" alt="Pull torsadé crème, chemise blanche et cravate marine">
+          <div class="shine"></div>
+          <div class="frame"></div>
+        </div>
+        <div class="badge">
+          <span class="k">Disponible</span>
+          <span class="v">Stage dès avril 2027</span>
+          <span class="s">Alternance dès septembre 2027</span>
+        </div>
+        <span class="orbit-tag">BACHELOR 2025 – 2028</span>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint" aria-hidden="true"><span>Scroll</span><i></i></div>
+</section>
+
+<div class="marquee-clip" aria-hidden="true"><div class="marquee">
+  <div class="track" id="marq">
+    <span>E-commerce</span><span>Vinted</span><span>TikTok Shop</span><span>IA générative</span><span>Roblox</span><span>CRM</span><span>Live shopping</span><span>EFREI Paris</span>
+    <span>E-commerce</span><span>Vinted</span><span>TikTok Shop</span><span>IA générative</span><span>Roblox</span><span>CRM</span><span>Live shopping</span><span>EFREI Paris</span>
+  </div>
+</div></div>
+
+<section class="sec light" id="projets">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-line><span>Projets perso</span><i></i></p>
+      <h2 data-split>Ce que je construis en parallèle des cours</h2>
+      <p>Cliquez sur un projet pour lire l'étude de cas : contexte, ce que j'ai fait, outils, résultats et ce que j'en ai tiré.</p>
+    </div>
+    <div class="filters" role="group" aria-label="Filtrer les projets">
+      <button class="filter" type="button" data-filter="all" aria-pressed="true">Tous</button>
+      <button class="filter" type="button" data-filter="ecommerce" aria-pressed="false">E-commerce</button>
+      <button class="filter" type="button" data-filter="contenu" aria-pressed="false">Contenu &amp; IA</button>
+      <button class="filter" type="button" data-filter="jeu" aria-pressed="false">Jeu vidéo</button>
+    </div>
+    <div class="pgrid" id="pgrid" data-reveal-group>
+
+      <a class="pcard" href="#vinted" data-project="vinted" data-cat="ecommerce" data-tilt data-tilt-max="6">
+        <div class="pcard-inner">
+          <div class="cover">
+            <img src="img/colis.jpg" alt="Pile de colis prêts à être expédiés">
+            <span class="ctag">Micro-entreprise</span>
+          </div>
+          <div class="pbody">
+            <div class="pmeta"><span>Depuis 2025</span><span>·</span><span>E-commerce</span></div>
+            <h3>Vinted &amp; live shopping</h3>
+            <p>Revente de vêtements de seconde main, lives Whatnot à thème Disney et automatisation de la boutique par l'IA.</p>
+            <span class="pmore">Voir le projet <i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></i></span>
+          </div>
+        </div>
+        <div class="shine"></div>
+      </a>
+
+      <a class="pcard" href="#tiktokshop" data-project="tiktokshop" data-cat="ecommerce" data-tilt data-tilt-max="6">
+        <div class="pcard-inner">
+          <div class="cover c-orange">
+            <span class="mono" aria-hidden="true">TS</span>
+            <span class="ctag">En lancement</span>
+            <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg></span>
+          </div>
+          <div class="pbody">
+            <div class="pmeta"><span>2026</span><span>·</span><span>E-commerce</span></div>
+            <h3>TikTok Shop — animalerie</h3>
+            <p>De l'affiliation à ma propre boutique : choix de niche, produit, négociation fournisseur et vidéos 100 % IA.</p>
+            <span class="pmore">Voir le projet <i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></i></span>
+          </div>
+        </div>
+        <div class="shine"></div>
+      </a>
+
+      <a class="pcard" href="#nfc" data-project="nfc" data-cat="ecommerce" data-tilt data-tilt-max="6">
+        <div class="pcard-inner">
+          <div class="cover c-navy">
+            <span class="mono" aria-hidden="true">NFC</span>
+            <span class="ctag">B2B</span>
+            <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"></rect><path d="M12 9a3 3 0 0 1 0 6"></path><path d="M15 7a6 6 0 0 1 0 10"></path><path d="M9 11v2"></path></svg></span>
+          </div>
+          <div class="pbody">
+            <div class="pmeta"><span>2026</span><span>·</span><span>Vente B2B</span></div>
+            <h3>Cartes NFC « avis Google »</h3>
+            <p>Un produit simple pour les commerçants, un prix, une prospection terrain jusqu'à un franchisé Burger King.</p>
+            <span class="pmore">Voir le projet <i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></i></span>
+          </div>
+        </div>
+        <div class="shine"></div>
+      </a>
+
+      <a class="pcard" href="#laddition" data-project="laddition" data-cat="contenu" data-tilt data-tilt-max="6">
+        <div class="pcard-inner">
+          <div class="cover c-cream">
+            <span class="mono" aria-hidden="true">L'A</span>
+            <span class="ctag">TikTok</span>
+            <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-3 0-6 2.5-6 6.5S9 21 12 21s6-3.5 6-7.5S15 7 12 7Z"></path><path d="M12 7V3"></path><path d="M12 3c2 0 3 1 3 2"></path></svg></span>
+          </div>
+          <div class="pbody">
+            <div class="pmeta"><span>2026</span><span>·</span><span>Contenu &amp; IA</span></div>
+            <h3>L'Addition — drames de fruits</h3>
+            <p>Une série verticale de fruits en 3D produite entièrement à l'IA, publiée sur TikTok, avec une méthode de test par concept.</p>
+            <span class="pmore">Voir le projet <i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></i></span>
+          </div>
+        </div>
+        <div class="shine"></div>
+      </a>
+
+      <a class="pcard" href="#paytheshark" data-project="paytheshark" data-cat="jeu" data-tilt data-tilt-max="6">
+        <div class="pcard-inner">
+          <div class="cover c-blue">
+            <span class="mono" aria-hidden="true">PTS</span>
+            <span class="ctag">Roblox</span>
+            <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13c3-5 8-7 12-6l6-4-1 7c1 3 0 6-3 8-4 2-10 1-14-5Z"></path><path d="M8 12h.01"></path><path d="M11 16c1 1 3 1 4 0"></path><path d="M13 7 11 3"></path></svg></span>
+          </div>
+          <div class="pbody">
+            <div class="pmeta"><span>2026</span><span>·</span><span>Jeu vidéo</span></div>
+            <h3>PAY THE SHARK — jeu Roblox</h3>
+            <p>Un casino crawler coop : 1 à 6 joueurs, une dette envers le Requin, 5 minutes par étage pour atteindre le quota. Conçu et développé avec l'IA comme studio.</p>
+            <span class="pmore">Voir le projet <i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></i></span>
+          </div>
+        </div>
+        <div class="shine"></div>
+      </a>
+
+      <a class="pcard" href="#studyboost" data-project="studyboost" data-cat="contenu" data-tilt data-tilt-max="6">
+        <div class="pcard-inner">
+          <div class="cover c-navy">
+            <span class="mono" aria-hidden="true">SB</span>
+            <span class="ctag">YouTube</span>
+            <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 8 6 4-6 4V8Z"></path><rect x="3" y="4" width="18" height="16" rx="3"></rect></svg></span>
+          </div>
+          <div class="pbody">
+            <div class="pmeta"><span>2026</span><span>·</span><span>Contenu &amp; IA</span></div>
+            <h3>StudyBoost — chaîne YouTube</h3>
+            <p>Des vidéos éducatives sur les révisions avec l'IA : script en 20 scènes, personnages récurrents, images puis animation.</p>
+            <span class="pmore">Voir le projet <i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></i></span>
+          </div>
+        </div>
+        <div class="shine"></div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<section class="sec dark" id="efrei">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-line><span>Mon école</span><i></i></p>
+      <h2 data-split>EFREI Paris</h2>
+    </div>
+    <div class="efrei-grid">
+      <div data-reveal>
+        <div class="logo-card" data-tilt data-tilt-max="8">
+          <div class="lc"><img src="img/efrei.png" alt="Logo de l'EFREI Paris"></div>
+        </div>
+        <div class="info">
+          <p class="t">Bachelor Business &amp; Nouvelles Technologies (Bac+3) · 2025 – 2028</p>
+          <p class="s">Campus de Villejuif (94) · Spécialisation Marketing Digital &amp; Communication · 3ᵉ année en alternance</p>
+        </div>
+      </div>
+      <div class="efrei-text" data-reveal>
+        <p>Un bachelor qui mélange business, marketing et outils numériques, avec beaucoup de mises en pratique : campagnes CRM sur un vrai outil, analyses financières, droit du digital, travaux de groupe.</p>
+        <p>Les projets ci-dessous sont ceux que j'ai réalisés en cours. Comme pour les projets perso, chaque carte s'ouvre sur le détail du travail rendu.</p>
+      </div>
+    </div>
+
+    <div class="sgrid" data-reveal-group>
+      <a class="scard glass" href="#crm" data-project="crm">
+        <div class="top"><span class="mod">Data marketing &amp; CRM</span><span class="yr">2026</span></div>
+        <h3>Campagne CRM sous Brevo</h3>
+        <p>Segmentation, formulaire, scénarios automatisés pour la prévente d'une salle de spectacle.</p>
+        <span class="go">Voir le projet <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></span>
+      </a>
+      <a class="scard glass" href="#film" data-project="film">
+        <div class="sthumb"><img src="film/capture-coin-ring.jpg" alt="Les deux amis dans le coin du ring"></div>
+        <div class="top"><span class="mod">Projet vidéo · B1</span><span class="yr">2025 – 2026</span></div>
+        <h3>Court-métrage « Destin croisé »</h3>
+        <p>Un film de boxe réalisé en groupe : deux meilleurs amis que le ring finit par opposer. J'y joue le coach.</p>
+        <span class="go">Voir le projet <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></span>
+      </a>
+      <a class="scard glass" href="#finance" data-project="finance">
+        <div class="top"><span class="mod">Gestion financière</span><span class="yr">2026</span></div>
+        <h3>Analyse d'investissement</h3>
+        <p>TCO, amortissement, résultat net, ROI et délai de récupération sur un cas d'équipement.</p>
+        <span class="go">Voir le projet <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></span>
+      </a>
+      <a class="scard glass" href="#orga" data-project="orga">
+        <div class="top"><span class="mod">Organisation &amp; management</span><span class="yr">2026 – 2027</span></div>
+        <h3>Structures organisationnelles</h3>
+        <p>Ateliers en groupe sur la façon dont une entreprise s'organise et se pilote.</p>
+        <span class="go">Voir le projet <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></span>
+      </a>
+      <a class="scard glass" href="#droit" data-project="droit">
+        <div class="top"><span class="mod">Droit &amp; éthique</span><span class="yr">2026 – 2027</span></div>
+        <h3>Droit du digital &amp; propriété intellectuelle</h3>
+        <p>Ce qu'un marketeur a le droit de faire avec une image, une marque, une donnée.</p>
+        <span class="go">Voir le projet <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></span>
+      </a>
+      <a class="scard glass" href="#compta" data-project="compta">
+        <div class="top"><span class="mod">Comptabilité commerciale</span><span class="yr">2025 – 2026</span></div>
+        <h3>Coefficients &amp; tableaux de prix</h3>
+        <p>Du prix d'achat au prix de vente : coefficients multiplicateurs, marges, TVA.</p>
+        <span class="go">Voir le projet <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></span>
+      </a>
+      <a class="scard glass" href="#btc" data-project="btc">
+        <div class="top"><span class="mod">Culture financière</span><span class="yr">2026</span></div>
+        <h3>Fondamentaux Bitcoin</h3>
+        <p>Théorie monétaire et mécanique des wallets, préparés via le cursus BTC101.</p>
+        <span class="go">Voir le projet <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></span>
+      </a>
+    </div>
+  </div>
+
+  <div class="h-pin" id="h-pin">
+    <div class="h-track" id="h-track">
+      <div class="lead">
+        <p class="eyebrow"><span>Année par année</span><i></i></p>
+        <h3>Trois ans pour passer d'étudiant à pro.</h3>
+        <p>Faites défiler : chaque année ajoute une brique.</p>
+      </div>
+      <article class="year glass">
+        <span class="big" aria-hidden="true">1</span>
+        <span class="yr">1ʳᵉ année · 2025 – 2026</span>
+        <h3>Business &amp; Nouvelles Technologies</h3>
+        <p>Les fondations : comprendre comment une entreprise gagne de l'argent à l'ère du digital.</p>
+        <ul><li>Business model</li><li>E-business</li><li>Transformation digitale</li><li>Supply chain</li><li>Gestion de projet digital</li></ul>
+      </article>
+      <article class="year glass">
+        <span class="big" aria-hidden="true">2</span>
+        <span class="yr">2ᵉ année · 2026 – 2027 <span class="tag">En cours</span></span>
+        <h3>Marketing Digital &amp; Communication</h3>
+        <p>La spécialisation : faire connaître, faire acheter, mesurer.</p>
+        <ul><li>Data marketing &amp; CRM</li><li>SEO &amp; SEA</li><li>Community management</li><li>Analytics</li><li>Négociation</li></ul>
+      </article>
+      <article class="year glass next">
+        <span class="big" aria-hidden="true">3</span>
+        <span class="yr">3ᵉ année · 2027 – 2028</span>
+        <h3>En alternance</h3>
+        <p>Une année en entreprise, à partir de septembre 2027. Peut-être chez vous.</p>
+        <ul><li>Rythme école / entreprise</li><li>Missions réelles</li><li>Diplôme Bac+3</li></ul>
+      </article>
+    </div>
+    <div class="h-progress" aria-hidden="true"><i id="h-bar"></i></div>
+  </div>
+</section>
+
+<section class="sec light" id="parcours">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-line><span>Parcours</span><i></i></p>
+      <h2 data-split>Mes expériences</h2>
+    </div>
+    <div class="xp">
+      <a class="xp-row" href="#vinted" data-project="vinted" data-reveal data-float="box">
+        <div class="xp-date">En parallèle des études</div>
+        <div class="xp-body">
+          <h3>Entrepreneur e-commerce</h3>
+          <p class="org">Micro-entreprise · vente en ligne</p>
+          <p>Revente de vêtements de seconde main sur Vinted, live shopping sur Whatnot et automatisation par l'IA (annonces, relances, suivi des ventes).</p>
+        </div>
+        <span class="xp-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></span>
+      </a>
+      <a class="xp-row" href="#stage" data-project="stage" data-reveal data-float="shop">
+        <div class="xp-date">Avril – juin 2026</div>
+        <div class="xp-body">
+          <h3>Assistant Web (stage de 8 semaines)</h3>
+          <p class="org">VintageBoxMarket · e-commerce d'un grossiste en friperie, Rouen</p>
+          <p>Lives de vente Whatnot (507 € et 156 commandes en 2h56), fiches produits Shopify, analyse des ventes sous Sheets. Collaboration en freelance proposée à la fin.</p>
+        </div>
+        <span class="xp-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="sec pale" id="competences">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-line><span>Compétences</span><i></i></p>
+      <h2 data-split>Ma boîte à outils</h2>
+    </div>
+    <div class="skills">
+      <div class="skill-grid" data-reveal-group>
+        <div class="skill"><h3>Communication &amp; marketing</h3><p>Création de contenu, réseaux sociaux, CRM et e-mailing, SEO et SEA</p></div>
+        <div class="skill"><h3>Commerce &amp; achats</h3><p>Prospection B2B, négociation fournisseurs, vente en ligne, relation client</p></div>
+        <div class="skill"><h3>Gestion &amp; data</h3><p>Excel, suivi des ventes, analyse financière (ROI, TCO)</p></div>
+        <div class="skill"><h3>Digital &amp; IA</h3><p>E-commerce (Shopify, TikTok Shop), HTML et CSS, IA générative, automatisation</p></div>
+      </div>
+      <div class="sphere-wrap" data-reveal>
+        <div id="sphere" aria-label="Outils : Excel, PowerPoint, Brevo, Shopify, Canva, CapCut, VS Code, Claude, ChatGPT, Gemini, Higgsfield, Google Flow, Vinted, Whatnot, Roblox Studio, HTML, CSS" role="img"></div>
+        <span class="sphere-cap">Outils · passez la souris</span>
+      </div>
+    </div>
+    <div class="langs" data-reveal>
+      <span class="lab">Langues</span>
+      <span class="lang">Anglais <b>B1</b></span>
+      <span class="lang">Allemand <b>A2</b></span>
+    </div>
+  </div>
+</section>
+
+<section class="sec dark contact" id="contact">
+  <div class="wrap">
+    <div class="contact-copy">
+      <p class="eyebrow" data-line><span>Disponibilités</span><i></i></p>
+      <h2 data-split>Stage dès <em>avril 2027,</em> alternance dès <em>septembre 2027.</em></h2>
+      <p class="lead">En communication, commerce et achats, data ou digital. Parlons-en !</p>
+      <div class="email-box glass">
+        <code id="email">evenhamon@gmail.com</code>
+        <button class="copy magnetic" id="copy-btn" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span id="copy-label">Copier</span></button>
+        <a class="btn btn-light magnetic" href="mailto:evenhamon@gmail.com">Écrire un e-mail<svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></a>
+      </div>
+      <p class="loc">Tigery (91) · Permis B</p>
+    </div>
+    <div class="sign" data-reveal>
+      <div class="stamp" aria-hidden="true">
+        <svg viewBox="0 0 120 120"><defs><path id="circ" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"></path></defs><text font-family="Manrope, sans-serif" font-weight="800" font-size="11" letter-spacing="3" fill="#aab4c5"><textPath href="#circ">OUVERT AUX OPPORTUNITÉS · 2027 · </textPath></text></svg>
+        <span class="ctr"></span>
+      </div>
+      <span class="signature" id="signature">Even Hamon</span>
+      <small>Curieux · Organisé · Pertinent</small>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Even Hamon</span>
+    <a href="#top">Retour en haut ↑</a>
+  </div>
+</footer>
+
+<!-- ===================== CASE STUDY OVERLAY ===================== -->
+<div class="case" id="case" hidden data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="case-title">
+  <div class="case-bar">
+    <button class="back" type="button" id="case-close"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>Retour aux projets</button>
+    <span class="count" id="case-count">01 / 06</span>
+    <div class="pn"><button type="button" id="case-prev" aria-label="Projet précédent"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></button><button type="button" id="case-next-btn" aria-label="Projet suivant"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg></button></div>
+  </div>
+  <header class="case-hero">
+    <span class="mono" id="case-mono" aria-hidden="true"></span>
+    <div class="wrap">
+      <p class="eyebrow" id="case-kind"><span></span><i></i></p>
+      <h1 id="case-title"></h1>
+      <p class="lead" id="case-lead"></p>
+      <div class="case-facts" id="case-facts"></div>
+    </div>
+  </header>
+  <div class="case-body">
+    <div class="wrap">
+      <aside class="case-aside">
+        <div><h4>Sommaire</h4><ul class="toc" id="case-toc"></ul></div>
+        <div><h4>Outils</h4><div class="tags" id="case-tags"></div></div>
+      </aside>
+      <div class="case-main" id="case-main"></div>
+    </div>
+  </div>
+  <div class="case-next"><div class="wrap" id="case-nextlink"><span class="k">Projet suivant</span><span class="n" id="case-nextname"></span></div></div>
+</div>
+
+<!-- ===================== PROJECT DATA (templates) ===================== -->
+<template id="tpl-vinted" data-title="Vinted &amp; live shopping Whatnot" data-kind="Projet perso · E-commerce" data-year="Depuis 2025" data-mono="VN" data-group="perso" data-tags="Vinted,Whatnot,Claude,Python,Canva,Excel">
+  <p class="lead">Ma micro-entreprise : je source des vêtements de seconde main, je les vends sur Vinted et en live sur Whatnot, et j'automatise tout ce qui peut l'être avec l'IA.</p>
+  <ul class="facts"><li><b>Rôle</b><span>Fondateur, vendeur, logistique</span></li><li><b>Période</b><span>En parallèle des études, en cours</span></li><li><b>Statut</b><span>Micro-entreprise créée</span></li><li><b>Plateformes</b><span>Vinted · Whatnot</span></li></ul>
+  <section class="cs" id="cs-contexte"><h2 data-n="01">Contexte</h2><p>La seconde main est un marché que je connais de l'intérieur : j'achète, je revends, et j'ai fait mon stage chez un grossiste en friperie. Plutôt que de vendre « au hasard », j'ai monté une vraie activité avec un statut, des process et des outils.</p></section>
+  <section class="cs" id="cs-mission"><h2 data-n="02">Ce que j'ai fait</h2><ol class="steps"><li><b>Sourcing</b>Repérage de pièces de marque et de lots à bon prix, en friperie, en vide-grenier et auprès de grossistes.</li><li><b>Mise en vente</b>Photos, titres, descriptions et prix calibrés sur le marché pour chaque annonce Vinted.</li><li><b>Live shopping Whatnot</b>Lives à thème (vêtements Disney) avec des affiches promo que j'ai générées en Python/PIL et en HTML.</li><li><b>Logistique</b>Impression des étiquettes, emballage, expédition, suivi des retours et des avis.</li><li><b>Automatisation IA</b>Brouillons d'annonces générés à partir de mes photos et de descriptions modèles, relance automatique des favoris, suivi des ventes.</li></ol></section>
+  <section class="cs" id="cs-resultats"><h2 data-n="03">Où j'en suis</h2><ul class="kpis"><li><b>2</b><span>plateformes de vente : Vinted et Whatnot</span></li><li><b>1</b><span>micro-entreprise créée</span></li><li><b>Disney</b><span>le thème de mes lives Whatnot</span></li></ul><p>Côté résultats en live, voir mon stage chez VintageBoxMarket : 507 € et 156 commandes en un live Whatnot de 2h56.</p></section>
+  <section class="cs" id="cs-appris"><h2 data-n="04">Ce que j'en retire</h2><ul><li>Fixer un prix qui part vite sans brader : coût d'achat, frais de plateforme, prix du marché.</li><li>Tenir un process (photos, annonces, envois) pour que l'activité ne dépende pas de ma motivation du jour.</li><li>L'IA fait gagner du temps sur ce qui est répétitif ; la sélection des pièces et la relation client restent humaines.</li></ul></section>
+  <section class="cs" id="cs-docs"><h2 data-n="05">Documents &amp; visuels</h2><div class="gallery"><figure><img src="img/colis.jpg" alt="Colis prêts à être expédiés"><figcaption>Expéditions</figcaption></figure><figure><img src="img/etiquettes.jpg" alt="Imprimante thermique sortant des étiquettes d'expédition"><figcaption>Étiquettes</figcaption></figure><figure><img src="illu/whatnot-affiche.jpg" alt="Affiche d'un live shopping vêtements vintage, générée en Python"><figcaption>Affiche de live</figcaption></figure></div></section>
+</template>
+
+<template id="tpl-tiktokshop" data-title="TikTok Shop : ma boutique animalerie" data-kind="Projet perso · E-commerce" data-year="2026" data-mono="TS" data-group="perso" data-tags="TikTok Shop,Google Flow (Veo),Claude,Canva">
+  <p class="lead">J'ai commencé par l'affiliation TikTok Shop avec des vidéos 100 % IA, puis j'ai décidé d'aller plus loin : ouvrir ma propre boutique vendeur, en partant de zéro.</p>
+  <ul class="facts"><li><b>Rôle</b><span>Fondateur : niche, produit, fournisseur, contenu</span></li><li><b>Période</b><span>2026, en cours</span></li><li><b>Statut</b><span>Lancement : premier lot en négociation</span></li><li><b>Niche</b><span>Animalerie (accessoires chiens / chats)</span></li></ul>
+  <section class="cs" id="cs-contexte"><h2 data-n="01">Contexte</h2><p>TikTok Shop permet de vendre directement depuis des vidéos. L'affiliation (toucher une commission sur les produits des autres) est le moyen le plus simple d'y entrer ; vendre son propre produit demande plus de travail mais rapporte beaucoup plus par vente.</p></section>
+  <section class="cs" id="cs-mission"><h2 data-n="02">Ce que j'ai fait</h2><ol class="steps"><li><b>Phase affiliation</b>Premières vidéos produits générées entièrement à l'IA (Google Flow / Veo) pour comprendre le format qui marche.</li><li><b>Pivot vendeur</b>Décision d'acheter un lot, de stocker et d'expédier moi-même pour garder la marge.</li><li><b>Choix de la niche</b>L'animalerie : produits légers, achats d'impulsion, démonstration facile en vidéo.</li><li><b>Choix du produit</b>Une brosse auto-nettoyante électrique pour chiens et chats, avec batterie et petit réservoir d'eau.</li><li><b>Négociation fournisseur</b>Lot de 50 pièces en cours de négociation ; demande des documents de conformité (CE) avant tout achat.</li></ol></section>
+  <section class="cs" id="cs-resultats"><h2 data-n="03">Où j'en suis</h2><ul class="kpis"><li><b>50</b><span>pièces pour le premier lot</span></li><li><b>100 %</b><span>des vidéos produites à l'IA</span></li><li><b>CE</b><span>conformité exigée avant commande</span></li></ul><div class="quote">Ne pas acheter de stock tant que le fournisseur n'a pas fourni la conformité : c'est la règle que je me suis fixée.</div></section>
+  <section class="cs" id="cs-appris"><h2 data-n="04">Ce que j'en retire</h2><ul><li>Une niche se choisit avec des critères (poids, marge, démonstration vidéo), pas au feeling.</li><li>Négocier avec un fournisseur, c'est surtout poser les bonnes questions : MOQ, délais, certificats.</li><li>Le contenu IA permet de tester un produit avant d'avoir le stock.</li></ul></section>
+  <section class="cs" id="cs-docs"><h2 data-n="05">Documents &amp; visuels</h2><div class="gallery"><figure><img src="illu/tiktok-brosse.jpg" alt="Illustration de la brosse électrique auto-nettoyante pour chiens et chats"><figcaption>Le produit</figcaption></figure><figure><img src="illu/tiktok-phone.jpg" alt="Maquette d'une vidéo TikTok Shop avec fiche produit"><figcaption>Maquette vidéo</figcaption></figure></div></section>
+</template>
+
+<template id="tpl-nfc" data-title="Cartes NFC « avis Google » pour commerçants" data-kind="Projet perso · Vente B2B" data-year="2026" data-mono="NFC" data-group="perso" data-tags="Prospection,Pricing,Sourcing,E-mail">
+  <p class="lead">Une carte à poser sur le comptoir : le client l'approche de son téléphone et tombe directement sur la page d'avis Google du commerce. Je la vends aux commerçants via ma micro-entreprise.</p>
+  <ul class="facts"><li><b>Rôle</b><span>Sourcing, pricing, prospection, vente</span></li><li><b>Période</b><span>2026, en cours</span></li><li><b>Prix</b><span>40 € l'unité · 99 € le pack de 3</span></li><li><b>Appro</b><span>Asie, délai 2 à 3 semaines</span></li></ul>
+  <section class="cs" id="cs-contexte"><h2 data-n="01">Contexte</h2><p>Les avis Google pèsent énormément sur le choix d'un restaurant ou d'une boutique, mais demander un avis à l'oral marche mal. La carte NFC enlève la friction : un geste, et le client est sur la page d'avis.</p></section>
+  <section class="cs" id="cs-mission"><h2 data-n="02">Ce que j'ai fait</h2><ol class="steps"><li><b>Sourcing</b>Cartes NFC programmables achetées en Asie ; gestion du délai de réapprovisionnement (2 à 3 semaines) pour ne jamais être en rupture face à un client.</li><li><b>Offre et prix</b>Un prix simple à retenir : 40 € l'unité, 99 € le pack de 3 pour pousser la vente multiple (plusieurs caisses, plusieurs serveurs).</li><li><b>Prospection terrain</b>Je vais voir les commerçants directement. Un échange en restaurant m'a ouvert la porte d'un franchisé Burger King (BKF Services, marché Paris / Île-de-France), qui m'a invité à le contacter par mail.</li><li><b>Suivi</b>Relance par e-mail avec une proposition claire : test sur un restaurant, puis déploiement.</li></ol></section>
+  <section class="cs" id="cs-resultats"><h2 data-n="03">Où j'en suis</h2><ul class="kpis"><li><b>40 €</b><span>prix unitaire</span></li><li><b>99 €</b><span>pack de 3</span></li><li><b>1</b><span>franchisé multi-restaurants en discussion</span></li></ul></section>
+  <section class="cs" id="cs-appris"><h2 data-n="04">Ce que j'en retire</h2><ul><li>Un produit simple se vend par une démonstration de 20 secondes, pas par une plaquette.</li><li>Oser aborder un responsable en face à face ouvre des portes qu'un mail froid n'ouvre jamais.</li><li>Un pack change la conversation : on ne parle plus d'une carte mais d'un déploiement.</li></ul></section>
+  <section class="cs" id="cs-docs"><h2 data-n="05">Documents &amp; visuels</h2><div class="gallery"><figure><img src="illu/nfc-carte.jpg" alt="Illustration d'une carte NFC avis Google et du téléphone qui ouvre la page d'avis"><figcaption>Le geste</figcaption></figure><figure><img src="illu/nfc-pack.jpg" alt="Trois cartes NFC en éventail avec les prix 40 € l'unité et 99 € le pack de 3"><figcaption>Le pack de 3</figcaption></figure></div></section>
+</template>
+
+<template id="tpl-laddition" data-title="L'Addition : drames de fruits en 3D" data-kind="Projet perso · Contenu &amp; IA" data-year="2026" data-mono="L'A" data-group="perso" data-tags="Higgsfield,Google Flow,Gemini,CapCut,TikTok">
+  <p class="lead">Un soap opera de fruits anthropomorphes en 3D, en français, produit entièrement à l'IA et publié sur TikTok sous le compte @fruitsdrama.Officiel.</p>
+  <ul class="facts"><li><b>Rôle</b><span>Auteur, réalisateur, monteur</span></li><li><b>Période</b><span>2026, en cours</span></li><li><b>Format</b><span>Vertical 9:16, épisodes d'environ 100 s</span></li><li><b>Compte</b><span>TikTok @fruitsdrama.Officiel</span></li></ul>
+  <section class="cs" id="cs-contexte"><h2 data-n="01">Contexte</h2><p>Les formats courts « drama » cartonnent sur TikTok. L'idée : des fruits avec des problèmes très humains (une addition à partager, un mail envoyé à tout le monde), des dialogues en français, et une production 100 % IA pour tenir le rythme.</p></section>
+  <section class="cs" id="cs-mission"><h2 data-n="02">Ce que j'ai fait</h2><ol class="steps"><li><b>Écriture</b>Concept « L'Addition » en 5 épisodes ; épisode 1 découpé en 10 scènes, épisode 2 « Répondre à tous » en 10 scènes.</li><li><b>Images</b>Une image de départ par scène (Higgsfield puis Gemini), personnages cohérents d'une scène à l'autre.</li><li><b>Animation</b>Chaque image animée en vidéo (Google Flow), un prompt par scène, clips de 8 à 10 s minimum pour que l'histoire se suive.</li><li><b>Son et montage</b>Voix françaises naturelles, bruitages, pas de musique ; montage et publication.</li><li><b>Itération</b>Premier montage jugé trop court et trop silencieux : remonté avec plus de dialogue et plus de scènes avant publication.</li></ol></section>
+  <section class="cs" id="cs-resultats"><h2 data-n="03">Méthode de test</h2><ul class="kpis"><li><b>2</b><span>épisodes produits</span></li><li><b>10</b><span>scènes par épisode</span></li><li><b>500+</b><span>vues : le seuil pour valider un concept</span></li></ul><div class="quote">Un concept testé par jour maximum, à cause des crédits. Dès qu'un format passe 500 vues, je le décline en série.</div><p>En parallèle, j'adapte des TikToks qui marchent déjà en changeant les personnages et le vocabulaire, pour tester vite ce qui tient au dialogue et ce qui tient aux images.</p></section>
+  <section class="cs" id="cs-appris"><h2 data-n="04">Ce que j'en retire</h2><ul><li>En vidéo courte, la compréhension de l'histoire passe avant la beauté des images.</li><li>Un pipeline (script → image → vidéo → son) permet de produire régulièrement avec un budget de crédits limité.</li><li>Tester, mesurer, répliquer : la même logique que pour un produit e-commerce.</li></ul></section>
+  <section class="cs" id="cs-docs"><h2 data-n="05">Documents &amp; visuels</h2><div class="gallery"><figure><img src="illu/fruits-trio.jpg" alt="Trois fruits anthropomorphes attablés devant l'addition"><figcaption>Le concept</figcaption></figure><figure><img src="illu/fruits-pipeline.jpg" alt="Storyboard des 10 scènes de l'épisode 1 et pipeline de production"><figcaption>Pipeline de prod</figcaption></figure></div></section>
+</template>
+
+<template id="tpl-paytheshark" data-title="PAY THE SHARK : un casino crawler coop sur Roblox" data-kind="Projet perso · Jeu vidéo" data-year="2026" data-mono="PTS" data-group="perso" data-tags="Roblox Studio,Luau,Claude Code,Claude,Gemini">
+  <p class="lead">Une équipe de 1 à 6 joueurs, une dette envers le Requin, et une tour-casino à fouiller étage par étage : 5 minutes pour ramasser, déposer au coffre et atteindre le quota du jour. Cartoon « néon-noir », drôle et menaçant.</p>
+  <ul class="facts"><li><b>Rôle</b><span>Game director : concept, règles, décisions, tests, pilotage de l'IA</span></li><li><b>Période</b><span>Septembre 2026, en cours</span></li><li><b>Statut</b><span>Prototype jouable terminé, passage au jeu complet, lancement public en préparation</span></li><li><b>Plateformes</b><span>PC, mobile, tablette, manette</span></li></ul>
+  <section class="cs" id="cs-contexte"><h2 data-n="01">Contexte</h2><p>Je ne connaissais rien à Roblox Studio. Le pari : écrire le jeu comme un vrai studio (cahier des charges, règles, direction artistique), puis le faire développer par l'IA, Claude Code branché directement sur Studio, en testant moi-même chaque phase. La référence de finition, c'est les gros jeux coop du moment ; la règle, c'est de ne rien copier.</p><p>Contrainte de départ, non négociable : Roblox interdit les jeux de hasard. Le casino est donc un décor. Ce qu'on joue, ce sont des défis d'habileté, de coopération et de réflexe. Aucun pari, aucune loot box payante, aucun achat qui donne un avantage, aucun dark pattern.</p></section>
+  <section class="cs" id="cs-boucle"><h2 data-n="02">La boucle de jeu</h2><ol class="steps"><li><b>Le Quartier</b>Le hub où l'équipe se retrouve, s'équipe et dépense ses Billets, la monnaie méta : cosmétiques et améliorations du Quartier.</li><li><b>Un jour = 5 minutes</b>L'équipe monte dans la tour, ramasse l'argent, le dépose au coffre et doit atteindre le quota avant la fin du chrono.</li><li><b>Le risque</b>L'argent porté sur soi est perdu si on tombe dans un piège, si le Requin vous attrape ou si le chrono expire. Déposer tôt ou prendre le risque : c'est le cœur du jeu.</li><li><b>La dette</b>Compte commun pour toute l'équipe : on rembourse le Requin ensemble ou on coule ensemble.</li></ol></section>
+  <section class="cs" id="cs-mission"><h2 data-n="03">Ce que j'ai fait</h2><ol class="steps"><li><b>Concept et règles</b>Cahier des charges, boucle, économie, et la liste des règles non négociables (conformité Roblox, serveur autoritaire, aucune copie).</li><li><b>Prototype</b>Phases 0 à 5D : boucle complète jouable dans Studio, testée « par le vrai chemin » à chaque étape.</li><li><b>Direction artistique</b>Bible graphique cartoon néon-noir, images de référence générées avec Gemini pour guider le visuel.</li><li><b>Tranche verticale</b>Le Quartier et le premier étage au niveau de finition final, avant de remonter les autres phases au même niveau.</li><li><b>Organisation du développement</b>Je rédige les ordres avec Claude, Claude Code les exécute dans Studio en autonomie, je teste et je valide. Le PC tourne, le jeu avance.</li><li><b>Pré-lancement</b>Audit de conformité des textes et de l'interface (aucun vocabulaire de pari, aucun multiplicateur), test à 2 joueurs obligatoire avant publication.</li></ol></section>
+  <section class="cs" id="cs-resultats"><h2 data-n="04">En chiffres</h2><ul class="kpis"><li><b>1 à 6</b><span>joueurs en coop</span></li><li><b>5 min</b><span>par journée dans la tour</span></li><li><b>0</b><span>mécanique de pari, par conception</span></li></ul><div class="quote">Le casino est un décor. Ce qu'on joue, c'est l'habileté, la coop et le sang-froid.</div></section>
+  <section class="cs" id="cs-appris"><h2 data-n="05">Ce que j'en retire</h2><ul><li>Diriger un projet technique sans savoir coder, c'est possible si on sait décider, tester et refuser ce qui ne va pas.</li><li>Une contrainte de plateforme (pas de jeu de hasard) peut devenir le meilleur moteur créatif du jeu.</li><li>Serveur autoritaire, validation de chaque action côté serveur : la sécurité d'un jeu en ligne se pense dès le premier jour.</li><li>Un premier prototype de ferme (SkyGarden) m'a servi d'école ; PAY THE SHARK est le jeu que je lance.</li><li>Et après : un événement Halloween avec récompenses si le jeu marche, puis un troisième concept déjà écrit (Storm Catchers).</li></ul></section>
+  <section class="cs" id="cs-docs"><h2 data-n="06">Documents &amp; visuels</h2><div class="gallery"><figure><img src="illu/pts-tour.jpg" alt="Illustration de la tour-casino aux fenêtres néon, enseigne PAY THE SHARK"><figcaption>La tour</figcaption></figure><figure><img src="illu/pts-hud.jpg" alt="Maquette de l'interface en jeu : chrono, quota, dette, argent porté"><figcaption>Maquette HUD</figcaption></figure><figure><img src="illu/pts-artbible.jpg" alt="Planche de la bible graphique : palette néon-noir et principes de style"><figcaption>Bible graphique</figcaption></figure></div></section>
+</template>
+
+<template id="tpl-studyboost" data-title="StudyBoost : réviser avec l'IA, en vidéo" data-kind="Projet perso · Contenu &amp; IA" data-year="2026" data-mono="SB" data-group="perso" data-tags="ChatGPT,Google Flow,CapCut,YouTube">
+  <p class="lead">Une chaîne YouTube éducative pour les étudiants. L'épisode 2, « Comment booster ses révisions avec l'IA ? », est produit image par image puis animé.</p>
+  <ul class="facts"><li><b>Rôle</b><span>Scénariste, producteur</span></li><li><b>Période</b><span>2026</span></li><li><b>Format</b><span>Vertical 9:16, 20 scènes</span></li><li><b>Personnages</b><span>2 personnages récurrents</span></li></ul>
+  <section class="cs" id="cs-contexte"><h2 data-n="01">Contexte</h2><p>Beaucoup d'étudiants utilisent l'IA pour réviser, souvent mal. L'idée : montrer concrètement les bonnes méthodes à travers deux étudiants, dans des vidéos courtes et photoréalistes.</p></section>
+  <section class="cs" id="cs-mission"><h2 data-n="02">Ce que j'ai fait</h2><ol class="steps"><li><b>Script</b>20 scènes écrites ; les dialogues guident les expressions et les gestes mais ne sont jamais incrustés dans l'image.</li><li><b>Personnages</b>Deux étudiants de 19-20 ans décrits précisément (coiffure, vêtements) pour rester identiques d'une scène à l'autre.</li><li><b>Images</b>Une image fixe par scène, générée avec ChatGPT, en format vertical.</li><li><b>Animation et montage</b>Images animées par IA vidéo, puis montage et publication.</li></ol></section>
+  <section class="cs" id="cs-resultats"><h2 data-n="03">Résultats</h2><ul class="kpis"><li><b>20</b><span>scènes par épisode</span></li><li><b>2</b><span>personnages récurrents</span></li><li><b>9:16</b><span>format vertical</span></li></ul></section>
+  <section class="cs" id="cs-appris"><h2 data-n="04">Ce que j'en retire</h2><ul><li>La cohérence visuelle des personnages est le vrai défi de la vidéo IA : elle se gagne dans la description.</li><li>Écrire le script avant de générer la moindre image évite de brûler des crédits.</li></ul></section>
+  <section class="cs" id="cs-docs"><h2 data-n="05">Documents &amp; visuels</h2><div class="gallery"><figure><img src="illu/studyboost-scene.jpg" alt="Maquette d'une scène verticale : deux étudiants discutent de révisions avec l'IA"><figcaption>Scène type</figcaption></figure></div></section>
+</template>
+
+<template id="tpl-crm" data-title="Campagne CRM sous Brevo : prévente d'une salle de spectacle" data-kind="Projet EFREI · Data marketing &amp; CRM" data-year="Octobre 2026" data-mono="CRM" data-group="ecole" data-tags="Brevo,Segmentation,Marketing automation,RGPD">
+  <p class="lead">Évaluation finale du module : monter en binôme, sur machine et en temps limité, toute la mécanique CRM d'une prévente pour une salle de spectacle fictive, ACME Scène.</p>
+  <ul class="facts"><li><b>Module</b><span>Data marketing &amp; CRM, 2ᵉ année</span></li><li><b>Format</b><span>Binôme, sur Brevo, puis partie écrite individuelle</span></li><li><b>Date</b><span>8 octobre 2026</span></li><li><b>Outil</b><span>Brevo (CRM &amp; e-mailing)</span></li></ul>
+  <section class="cs" id="cs-contexte"><h2 data-n="01">Contexte</h2><p>ACME Scène ouvre sa prévente aux spectateurs fidèles avant la billetterie générale. Il faut importer les contacts, les segmenter, préparer les e-mails et automatiser le parcours, en respectant une règle stricte : une donnée se conserve si et seulement si elle sert la mission du jour.</p></section>
+  <section class="cs" id="cs-mission"><h2 data-n="02">Ce que j'ai fait</h2><ol class="steps"><li><b>Import</b>Liste de contacts prévente importée dans Brevo avec les champs utiles uniquement (minimisation RGPD).</li><li><b>Segmentation</b>Deux audiences : les habitués déjà venus autrement qu'en voiture (il faut annoncer) et ceux venus peu et en voiture (il faut convaincre), 30 contacts minimum chacune.</li><li><b>Formulaire</b>Un formulaire d'alerte pour capter les nouveaux inscrits à la prévente.</li><li><b>Scénarios</b>E-mail de bienvenue, rappel avant l'ouverture, et un parcours automatisé selon le segment.</li><li><b>Calendrier</b>Prévente spectateurs le lundi 28 septembre, billetterie générale le lundi 5 octobre : les envois sont calés dessus.</li></ol></section>
+  <section class="cs" id="cs-resultats"><h2 data-n="03">Livrables</h2><ul class="kpis"><li><b>2</b><span>segments construits</span></li><li><b>3</b><span>e-mails automatisés</span></li><li><b>1</b><span>scénario de parcours</span></li></ul><div class="gallery"><figure class="wide four3"><img src="illu/brevo-flow.jpg" alt="Schéma de la campagne : liste prévente, formulaire, deux segments, e-mails bienvenue, rappel et parcours, calendrier"><figcaption>Schéma de la campagne</figcaption></figure></div></section>
+  <section class="cs" id="cs-appris"><h2 data-n="04">Ce que j'en retire</h2><ul><li>Un bon segment, c'est une audience à qui on a quelque chose de différent à dire.</li><li>Le RGPD n'est pas un frein : ne garder que ce qui sert rend la base plus propre et les envois plus pertinents.</li><li>Travailler sur un vrai outil, en temps limité, apprend à prioriser.</li></ul></section>
+</template>
+
+<template id="tpl-film" data-title="Court-métrage « Destin croisé »" data-kind="Projet EFREI · Vidéo" data-year="2025 – 2026" data-mono="DC" data-group="ecole" data-tags="Premiere Pro,Écriture,Tournage,Montage,Jeu d'acteur">
+  <p class="lead">Un film de boxe réalisé en groupe en première année : deux meilleurs amis que le ring finit par opposer. J'y joue le coach.</p>
+  <ul class="facts"><li><b>Module</b><span>Projet vidéo, 1ʳᵉ année (B1)</span></li><li><b>Format</b><span>Court-métrage de fiction, équipe de 5</span></li><li><b>Mon rôle</b><span>Acteur : le coach</span></li><li><b>Post-production</b><span>Montage sur Adobe Premiere Pro</span></li></ul>
+  <section class="cs" id="cs-contexte"><h2 data-n="01">Synopsis</h2><p>Deux meilleurs amis partagent la même salle de boxe et s'entendent à merveille. L'un a le talent dès le départ ; l'autre n'a que le travail, et s'entraîne sans relâche pour monter les échelons. Plus ils progressent, plus le combat entre eux devient inévitable. Le film se termine sur leur affrontement : un combat final où les deux tombent K.O.</p><div class="quote">Le talent contre le travail. Et à la fin, personne ne gagne vraiment.</div></section>
+  <section class="cs" id="cs-mission"><h2 data-n="02">Ce que j'ai fait</h2><ol class="steps"><li><b>Projet de groupe</b>Un film de A à Z avec mon groupe de B1 : idée, scénario, répartition des rôles, tournage, montage.</li><li><b>Jeu d'acteur</b>Je joue le coach : celui qui entraîne les deux amis, voit la rivalité monter et finit dans leur coin pour le combat final.</li><li><b>Montage</b>Post-production du groupe sur Adobe Premiere Pro : dérushage, montage des scènes de combat, son.</li></ol></section>
+  <section class="cs" id="cs-resultats"><h2 data-n="03">La bande-annonce</h2><p>Une minute pour poser l'histoire : la forêt, la salle, le ring, et les deux amis qui s'y retrouvent face à face.</p><div class="gallery"><figure class="wide"><video controls preload="metadata" playsinline poster="film/capture-combat.jpg"><source src="film/destin-croise-ba.mp4" type="video/mp4">Votre navigateur ne lit pas cette vidéo.</video><figcaption>Bande-annonce de Destin croisé</figcaption></figure><figure><img src="film/capture-amis.jpg" alt="Les deux amis marchent côte à côte dans la forêt"></figure><figure><img src="film/capture-coin-ring.jpg" alt="Les deux amis dans le coin du ring, gants aux poings"></figure><figure><img src="film/capture-bandage.jpg" alt="Un boxeur bande ses mains, assis dans le vestiaire"></figure></div></section>
+  <section class="cs" id="cs-appris"><h2 data-n="04">Ce que j'en retire</h2><ul><li>Être devant la caméra apprend à être à l'aise en public, utile pour tout le reste : pitch, lives, vidéos.</li><li>Un film de groupe, c'est d'abord de l'organisation : planning de tournage, matériel, rôles de chacun.</li><li>Le montage change tout : une même scène de combat peut être plate ou intense selon les coupes et le son.</li></ul></section>
+</template>
+
+<template id="tpl-finance" data-title="Analyse d'investissement : faut-il acheter cet équipement ?" data-kind="Projet EFREI · Gestion financière" data-year="2026" data-mono="ROI" data-group="ecole" data-tags="Excel,TCO,Amortissement,ROI">
+  <p class="lead">Évaluation de gestion financière : chiffrer un investissement de bout en bout pour répondre à une question simple, est-ce qu'il vaut le coup ?</p>
+  <ul class="facts"><li><b>Module</b><span>Gestion financière</span></li><li><b>Format</b><span>Évaluation individuelle</span></li><li><b>Outil</b><span>Excel</span></li><li><b>Notions</b><span>TCO, amortissement, résultat net, ROI, payback</span></li></ul>
+  <section class="cs" id="cs-contexte"><h2 data-n="01">Contexte</h2><p>Une entreprise envisage un équipement. Le prix d'achat ne dit rien : il faut le coût total de possession, la façon dont il s'amortit, ce qu'il rapporte chaque année, et en combien de temps il est remboursé.</p></section>
+  <section class="cs" id="cs-mission"><h2 data-n="02">Ce que j'ai fait</h2><ol class="steps"><li><b>TCO</b>Coût total de possession : achat, installation, maintenance, consommables sur la durée de vie.</li><li><b>Amortissement</b>Méthode par unités d'œuvre : l'équipement s'amortit selon ce qu'il produit réellement, pas selon le calendrier.</li><li><b>Résultat net</b>Revenus générés moins charges et amortissement, année par année.</li><li><b>ROI et délai de récupération</b>Rentabilité de l'investissement et moment où il est remboursé.</li></ol></section>
+    <section class="cs" id="cs-appris"><h2 data-n="03">Ce que j'en retire</h2><ul><li>Je réutilise directement ces calculs pour mes propres projets : lot TikTok Shop, cartes NFC.</li><li>Un chiffre faux au départ se propage partout : je vérifie chaque formule.</li></ul></section>
+</template>
+
+<template id="tpl-orga" data-title="Organisation &amp; management : comment une entreprise se structure" data-kind="Projet EFREI · Organisation &amp; management" data-year="2026 – 2027" data-mono="OM" data-group="ecole" data-tags="Travail de groupe,Structures,Management">
+  <p class="lead">Ateliers en groupe sur les structures organisationnelles : hiérarchique, fonctionnelle, matricielle, par projet. Comprendre pourquoi une entreprise s'organise comme elle le fait.</p>
+  <ul class="facts"><li><b>Module</b><span>Organisation &amp; management, 2ᵉ année</span></li><li><b>Format</b><span>Travaux de groupe en atelier (groupe de 3)</span></li><li><b>Période</b><span>2026 – 2027, en cours</span></li></ul>
+  <section class="cs" id="cs-contexte"><h2 data-n="01">Contexte</h2><p>Le cours alterne théorie et ateliers : on part d'un cas d'entreprise, on analyse son organisation et on propose une structure adaptée à sa taille, son marché et sa stratégie.</p></section>
+  <section class="cs" id="cs-mission"><h2 data-n="02">Ce que j'ai fait</h2><ul><li>Analyse de cas en groupe : forces et limites de chaque type de structure.</li><li>Restitution orale des conclusions du groupe.</li><li>Lien avec mes projets : même une micro-entreprise a besoin de process clairs.</li></ul></section>
+  </template>
+
+<template id="tpl-droit" data-title="Droit du digital &amp; propriété intellectuelle" data-kind="Projet EFREI · Droit &amp; éthique" data-year="2026 – 2027" data-mono="PI" data-group="ecole" data-tags="Propriété intellectuelle,Droit à l'image,RGPD,Éthique">
+  <p class="lead">Ce qu'un marketeur a le droit de faire avec une image, une marque, une musique ou une donnée personnelle, et ce qui l'expose.</p>
+  <ul class="facts"><li><b>Module</b><span>Droit &amp; éthique du digital, 2ᵉ année</span></li><li><b>Campus</b><span>EFREI Villejuif</span></li><li><b>Période</b><span>2026 – 2027, en cours</span></li></ul>
+  <section class="cs" id="cs-contexte"><h2 data-n="01">Contexte</h2><p>Je produis du contenu à l'IA, je vends des vêtements de marque d'occasion et j'utilise des bases de contacts : chacun de ces sujets touche au droit. Ce cours met des règles sur ce que je fais déjà au quotidien.</p></section>
+  <section class="cs" id="cs-mission"><h2 data-n="02">Ce que je travaille</h2><ul><li>Propriété intellectuelle : marques, droits d'auteur, ce que change la génération par IA.</li><li>Droit à l'image et publication sur les réseaux.</li><li>Données personnelles : collecte, conservation, consentement.</li></ul></section>
+  </template>
+
+<template id="tpl-compta" data-title="Comptabilité commerciale : du prix d'achat au prix de vente" data-kind="Projet EFREI · Comptabilité commerciale" data-year="2025 – 2026" data-mono="€" data-group="ecole" data-tags="Coefficients,Marge,TVA,Excel">
+  <p class="lead">Exercices de comptabilité commerciale : coefficients multiplicateurs, tableaux de prix, marges et TVA. Les bases de tout ce que je vends.</p>
+  <ul class="facts"><li><b>Module</b><span>Comptabilité commerciale, 1ʳᵉ année</span></li><li><b>Format</b><span>Exercices et évaluation</span></li><li><b>Outil</b><span>Excel</span></li></ul>
+  <section class="cs" id="cs-contexte"><h2 data-n="01">Contexte</h2><p>Un prix de vente ne s'invente pas : coût d'achat, frais, marge voulue, TVA. Le coefficient multiplicateur résume tout ça en un chiffre qu'on applique à chaque produit.</p></section>
+  <section class="cs" id="cs-mission"><h2 data-n="02">Ce que j'ai fait</h2><ul><li>Construction de tableaux de prix complets (HT, TTC, marge, taux de marque).</li><li>Calcul et utilisation de coefficients multiplicateurs sur des gammes de produits.</li><li>Application directe à mes ventes Vinted et à mon pricing de cartes NFC.</li></ul></section>
+  </template>
+
+<template id="tpl-btc" data-title="Fondamentaux Bitcoin et théorie monétaire" data-kind="Projet EFREI · Culture financière" data-year="2026" data-mono="₿" data-group="ecole" data-tags="BTC101,Théorie monétaire,Wallets">
+  <p class="lead">Préparation d'un quiz sur les fondamentaux de Bitcoin via le cursus BTC101 de Plan B Academy : comment fonctionne une monnaie, et comment fonctionne un wallet.</p>
+  <ul class="facts"><li><b>Cursus</b><span>BTC101, Plan B Academy</span></li><li><b>Format</b><span>Quiz</span></li><li><b>Période</b><span>2026</span></li></ul>
+  <section class="cs" id="cs-contexte"><h2 data-n="01">Contexte</h2><p>Comprendre Bitcoin oblige à comprendre la monnaie en général : ce qui lui donne de la valeur, qui la crée, pourquoi elle perd de la valeur. C'est de la culture financière utile bien au-delà des cryptos.</p></section>
+  <section class="cs" id="cs-mission"><h2 data-n="02">Ce que j'ai travaillé</h2><ul><li>Théorie monétaire : rareté, offre, inflation.</li><li>Mécanique des wallets : clés, adresses, transactions.</li><li>Intérêts composés, explorés avec une visualisation interactive.</li></ul></section>
+</template>
+
+<template id="tpl-stage" data-title="Assistant Web chez VintageBoxMarket" data-kind="Expérience · Stage de 8 semaines" data-year="Avril – juin 2026" data-mono="VBM" data-group="ecole" data-tags="Whatnot,Shopify,Google Sheets,Relation client">
+  <p class="lead">Huit semaines dans la branche e-commerce d'un grossiste en friperie près de Rouen : animation de lives de vente sur Whatnot, fiches produits Shopify et analyse des ventes.</p>
+  <ul class="facts"><li><b>Poste</b><span>Assistant Web (stage de 8 semaines)</span></li><li><b>Entreprise</b><span>VintageBoxMarket, e-commerce du grossiste Jonathan Frip's, Rouen</span></li><li><b>Période</b><span>Avril – juin 2026</span></li><li><b>Outils</b><span>Whatnot · Shopify · Google Sheets</span></li></ul>
+  <section class="cs" id="cs-contexte"><h2 data-n="01">Contexte</h2><p>VintageBoxMarket est l'activité e-commerce d'une entreprise familiale de vêtements vintage et de seconde main. J'arrivais avec une expérience de vendeur Vinted et Whatnot : je connaissais le produit et le public, côté vendeur.</p></section>
+  <section class="cs" id="cs-mission"><h2 data-n="02">Ce que j'ai fait</h2><ul><li>Animation de lives de vente sur Whatnot : présenter les pièces, répondre au chat, enchaîner les commandes.</li><li>Création de fiches produits sur Shopify.</li><li>Analyse des ventes sous Google Sheets.</li><li>Relation client en direct (commandes, retours), avec une autonomie qui a augmenté semaine après semaine.</li></ul></section>
+  <section class="cs" id="cs-resultats"><h2 data-n="03">Résultats</h2><ul class="kpis"><li><b>507 €</b><span>de ventes sur un live</span></li><li><b>156</b><span>commandes sur ce même live</span></li><li><b>2h56</b><span>de live</span></li></ul><div class="quote">À la fin du stage, mon tuteur m'a proposé une collaboration en freelance.</div></section>
+  <section class="cs" id="cs-appris"><h2 data-n="04">Ce que j'en retire</h2><ul><li>Technique : Shopify et fiches produits, vente en direct sur Whatnot, analyse de ventes sous Sheets.</li><li>Transversal : parler en direct, gérer le stress et travailler en autonomie.</li><li>Le plus difficile : gérer beaucoup de clients en même temps pendant un live, avec commandes et retours, dans une entreprise en pleine réorganisation. C'est là que j'ai le plus progressé.</li></ul></section>
+  <section class="cs" id="cs-docs"><h2 data-n="05">Visuels</h2><div class="gallery"><figure><img src="img/boutique.jpg" alt="Vitrine d'une boutique de prêt-à-porter"></figure></div></section>
+</template>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  const $ = (s, c) => (c || document).querySelector(s);
+  const $$ = (s, c) => Array.from((c || document).querySelectorAll(s));
+  const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FINE = window.matchMedia('(pointer: fine)').matches;
+  const hasGsap = typeof gsap !== 'undefined';
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const loader = $('#loader');
+  window.__introDone = false;
+  window.__finishIntro = null;
+  setTimeout(() => { if (!window.__introDone) { if (window.__finishIntro) window.__finishIntro(); else { loader.style.display = 'none'; window.__introDone = true; } } }, 4500);
+
+  /* ---------- smooth scroll ---------- */
+  let lenis = null;
+  if (!RM && typeof Lenis !== 'undefined') {
+    try {
+      lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
+      if (hasGsap) {
+        lenis.on('scroll', () => { if (window.ScrollTrigger) ScrollTrigger.update(); });
+        gsap.ticker.add((t) => lenis.raf(t * 1000));
+        gsap.ticker.lagSmoothing(0);
+      } else {
+        const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
+        requestAnimationFrame(raf);
+      }
+    } catch (e) { lenis = null; }
+  }
+  const scrollTo = (el) => {
+    if (!el) return;
+    if (lenis) lenis.scrollTo(el, { offset: -20, duration: 1.4 });
+    else el.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+  };
+
+  /* ---------- split text ---------- */
+  function split(el) {
+    const text = el.textContent;
+    el.setAttribute('aria-label', text);
+    const nodes = Array.from(el.childNodes);
+    el.textContent = '';
+    const frag = document.createDocumentFragment();
+    const addWord = (word, em) => {
+      const w = document.createElement('span'); w.className = 'w' + (em ? ' em' : '');
+      if (em) w.style.color = 'var(--accent-bright)';
+      for (const ch of word) { const c = document.createElement('span'); c.className = 'c'; c.textContent = ch; w.appendChild(c); }
+      frag.appendChild(w);
+    };
+    nodes.forEach(n => {
+      const isEm = n.nodeName === 'EM';
+      const words = n.textContent.split(' ');
+      words.forEach((word, i) => { if (word) addWord(word, isEm); if (i < words.length - 1) frag.appendChild(document.createTextNode(' ')); });
+    });
+    el.appendChild(frag);
+    return el.querySelectorAll('.c');
+  }
+  const heroChars = split($('#hero-title'));
+  const sigChars = split($('#signature'));
+  const splitHeads = $$('[data-split]').map(h => ({ el: h, chars: split(h) }));
+
+  /* ---------- three.js scene ---------- */
+  (function initScene() {
+    const canvas = $('#scene');
+    if (typeof THREE === 'undefined') { canvas.style.display = 'none'; return; }
+    let renderer;
+    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+    catch (e) { canvas.style.display = 'none'; return; }
+    const mobile = window.innerWidth < 900;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 1.75));
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    renderer.setClearColor(0x000000, 0);
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x16243f, 0.032);
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0, mobile ? 17 : 13);
+    scene.add(new THREE.AmbientLight(0x9fb3d9, 0.55));
+    const dir = new THREE.DirectionalLight(0xffffff, 1.15); dir.position.set(6, 9, 7); scene.add(dir);
+    const warm = new THREE.PointLight(0xfb923c, 1.8, 30); warm.position.set(-7, -5, 5); scene.add(warm);
+    const cool = new THREE.PointLight(0x5b8cff, 1.2, 32); cool.position.set(6, 6, -6); scene.add(cool);
+    const group = new THREE.Group(); scene.add(group);
+    const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(2.1, 0.5, mobile ? 120 : 220, mobile ? 18 : 32, 2, 3), new THREE.MeshStandardMaterial({ color: 0xc2410c, metalness: 0.62, roughness: 0.26, emissive: 0x3b1206, emissiveIntensity: 0.4 }));
+    knot.position.set(4.2, 0.4, -1); group.add(knot);
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(3.7, 0.045, 10, 160), new THREE.MeshBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.55 }));
+    halo.position.copy(knot.position); halo.rotation.x = 1.25; halo.rotation.y = 0.3; group.add(halo);
+    const halo2 = new THREE.Mesh(new THREE.TorusGeometry(4.4, 0.025, 8, 160), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22 }));
+    halo2.position.copy(knot.position); halo2.rotation.x = 0.6; halo2.rotation.z = 0.8; group.add(halo2);
+    const mkPoly = (geo, color, pos, edge, edgeOp) => {
+      const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, flatShading: true, metalness: 0.25, roughness: 0.5 }));
+      m.position.set(pos[0], pos[1], pos[2]); group.add(m);
+      if (edge) m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: edge, transparent: true, opacity: edgeOp })));
+      return m;
+    };
+    const ico = mkPoly(new THREE.IcosahedronGeometry(1.7, 0), 0x24396a, [-5.4, 2.7, -3], 0xfb923c, 0.55);
+    const ico2 = mkPoly(new THREE.IcosahedronGeometry(0.9, 1), 0xeef2f9, [-3.6, -3.3, 0.6], 0x16243f, 0.35);
+    const octa = mkPoly(new THREE.OctahedronGeometry(1.25, 0), 0x2b4a87, [0.6, -3.8, -4.5], 0xffffff, 0.3);
+    const dodeca = mkPoly(new THREE.DodecahedronGeometry(0.7, 0), 0xc2410c, [7.5, 3.6, -5], 0xfb923c, 0.5);
+    const orbs = [];
+    for (let i = 0; i < 7; i++) {
+      const s = new THREE.Mesh(new THREE.SphereGeometry(0.1 + Math.random() * 0.14, 16, 16), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffffff : 0xfb923c }));
+      s.userData = { a: Math.random() * Math.PI * 2, sp: 0.25 + Math.random() * 0.4, rad: 3.6 + Math.random() * 1.4, tilt: Math.random() * 1.2, y: (Math.random() - 0.5) * 1.5 };
+      group.add(s); orbs.push(s);
+    }
+    const N = mobile ? 260 : 650;
+    const pos = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - 0.5) * 40; pos[i * 3 + 1] = (Math.random() - 0.5) * 26; pos[i * 3 + 2] = (Math.random() - 0.5) * 22 - 4; }
+    const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const particles = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xaab4c5, size: 0.07, transparent: true, opacity: 0.75, depthWrite: false, sizeAttenuation: true }));
+    scene.add(particles);
+    if (mobile) group.scale.setScalar(0.72);
+    const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+    window.addEventListener('pointermove', (e) => { mouse.tx = (e.clientX / window.innerWidth) * 2 - 1; mouse.ty = (e.clientY / window.innerHeight) * 2 - 1; }, { passive: true });
+    let scrollP = 0;
+    const onScroll = () => { const h = document.documentElement.scrollHeight - window.innerHeight; scrollP = h > 0 ? window.scrollY / h : 0; };
+    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    let darkVisible = true;
+    if ('IntersectionObserver' in window) {
+      const vis = new Map();
+      const io = new IntersectionObserver((entries) => { entries.forEach(en => vis.set(en.target, en.isIntersecting)); darkVisible = Array.from(vis.values()).some(Boolean); }, { threshold: 0 });
+      $$('.sec.dark').forEach(s => io.observe(s));
+    }
+    const clock = new THREE.Clock();
+    let running = true;
+    document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) clock.getDelta(); });
+    function frame() {
+      requestAnimationFrame(frame);
+      if (!running || document.body.classList.contains('case-open')) return;
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      mouse.x = lerp(mouse.x, mouse.tx, 0.05); mouse.y = lerp(mouse.y, mouse.ty, 0.05);
+      knot.rotation.x += dt * 0.25; knot.rotation.y += dt * 0.35;
+      halo.rotation.z += dt * 0.3; halo2.rotation.y -= dt * 0.22;
+      ico.rotation.x += dt * 0.2; ico.rotation.y -= dt * 0.28;
+      ico2.rotation.y += dt * 0.5; ico2.rotation.z += dt * 0.2;
+      octa.rotation.x -= dt * 0.3; octa.rotation.y += dt * 0.15;
+      dodeca.rotation.x += dt * 0.6; dodeca.rotation.y += dt * 0.4;
+      ico.position.y = 2.7 + Math.sin(t * 0.8) * 0.35;
+      ico2.position.y = -3.3 + Math.cos(t * 0.7) * 0.3;
+      octa.position.x = 0.6 + Math.sin(t * 0.5) * 0.4;
+      orbs.forEach(o => { const u = o.userData; u.a += dt * u.sp; o.position.set(knot.position.x + Math.cos(u.a) * u.rad, knot.position.y + u.y + Math.sin(u.a) * u.rad * Math.sin(u.tilt), knot.position.z + Math.sin(u.a) * u.rad * Math.cos(u.tilt)); });
+      particles.rotation.y = t * 0.02 + scrollP * 0.6; particles.position.y = -scrollP * 3;
+      group.rotation.y = lerp(group.rotation.y, scrollP * Math.PI * 1.6 + mouse.x * 0.25, 0.04);
+      group.rotation.x = lerp(group.rotation.x, Math.sin(scrollP * Math.PI) * 0.35 + mouse.y * 0.15, 0.04);
+      group.position.y = lerp(group.position.y, -0.4 + scrollP * 2.2, 0.04);
+      camera.position.x = lerp(camera.position.x, mouse.x * 0.9, 0.04);
+      camera.position.y = lerp(camera.position.y, -mouse.y * 0.5, 0.04);
+      camera.lookAt(0, 0, 0);
+      if (darkVisible) renderer.render(scene, camera);
+    }
+    frame();
+    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight, false); });
+  })();
+
+  /* ---------- cursor + magnetic + tilt ---------- */
+  if (FINE && !RM) {
+    const cur = $('#cur'), ring = $('#ring');
+    let cx = -100, cy = -100, rx = -100, ry = -100, shown = false;
+    document.documentElement.classList.add('has-cursor');
+    window.addEventListener('pointermove', (e) => { cx = e.clientX; cy = e.clientY; if (!shown) { rx = cx; ry = cy; shown = true; } }, { passive: true });
+    (function loop() { requestAnimationFrame(loop); rx = lerp(rx, cx, 0.18); ry = lerp(ry, cy, 0.18); cur.style.transform = `translate(${cx - 4}px,${cy - 4}px)`; ring.style.transform = `translate(${rx - 20}px,${ry - 20}px)`; })();
+    document.addEventListener('pointerover', (e) => { if (e.target.closest('a, button, [data-tilt], #sphere, .case-next .wrap')) ring.classList.add('big'); });
+    document.addEventListener('pointerout', (e) => { if (e.target.closest('a, button, [data-tilt], #sphere, .case-next .wrap')) ring.classList.remove('big'); });
+    $$('.magnetic').forEach(el => {
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        const x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2);
+        if (hasGsap) gsap.to(el, { x: x * 0.35, y: y * 0.35, duration: 0.5, ease: 'power3.out' }); else el.style.transform = `translate(${x * 0.35}px,${y * 0.35}px)`;
+      });
+      el.addEventListener('pointerleave', () => { if (hasGsap) gsap.to(el, { x: 0, y: 0, duration: 0.8, ease: 'elastic.out(1,0.4)' }); else el.style.transform = ''; });
+    });
+    $$('[data-tilt]').forEach(el => {
+      const max = parseFloat(el.getAttribute('data-tilt-max') || '10');
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        el.style.setProperty('--ry', ((px - 0.5) * max * 2).toFixed(2) + 'deg');
+        el.style.setProperty('--rx', ((0.5 - py) * max * 2).toFixed(2) + 'deg');
+        el.style.setProperty('--px', (px * 100).toFixed(1) + '%');
+        el.style.setProperty('--py', (py * 100).toFixed(1) + '%');
+      });
+      el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
+    });
+  }
+
+  /* ---------- floating image on experience rows ---------- */
+  const fi = $('#float-img');
+  if (FINE && fi) {
+    let fx = 0, fy = 0, tx = 0, ty = 0, on = false;
+    window.addEventListener('pointermove', (e) => { tx = e.clientX + 120; ty = e.clientY; }, { passive: true });
+    (function loop() { requestAnimationFrame(loop); if (!on && Math.abs(fx - tx) < 0.5) return; fx = lerp(fx, tx, 0.12); fy = lerp(fy, ty, 0.12); fi.style.left = fx + 'px'; fi.style.top = fy + 'px'; })();
+    $$('[data-float]').forEach(row => {
+      row.addEventListener('pointerenter', () => { on = true; fi.classList.add('on'); $$('#float-img img').forEach(i => i.classList.toggle('show', i.dataset.k === row.dataset.float)); });
+      row.addEventListener('pointerleave', () => { on = false; fi.classList.remove('on'); });
+    });
+  }
+
+  /* ---------- tag sphere ---------- */
+  (function sphere() {
+    const el = $('#sphere'); if (!el) return;
+    const tags = ['Excel', 'PowerPoint', 'Brevo', 'Shopify', 'Canva', 'CapCut', 'VS Code', 'Claude', 'ChatGPT', 'Gemini', 'Higgsfield', 'Google Flow', 'Vinted', 'Whatnot', 'Roblox Studio', 'TikTok Shop', 'HTML', 'CSS', 'SEO', 'CRM'];
+    const hot = new Set(['TikTok Shop', 'Claude', 'Vinted', 'Brevo']);
+    const N = tags.length, items = [];
+    tags.forEach((t, i) => {
+      const s = document.createElement('span'); s.textContent = t; if (hot.has(t)) s.classList.add('hot'); el.appendChild(s);
+      const phi = Math.acos(-1 + (2 * i + 1) / N), theta = Math.sqrt(N * Math.PI) * phi;
+      items.push({ el: s, x: Math.cos(theta) * Math.sin(phi), y: Math.sin(theta) * Math.sin(phi), z: Math.cos(phi) });
+    });
+    let ax = 0, ay = 0, vx = 0.0022, vy = 0.004, tvx = vx, tvy = vy;
+    el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); tvy = ((e.clientX - r.left) / r.width - 0.5) * 0.03; tvx = -((e.clientY - r.top) / r.height - 0.5) * 0.03; });
+    el.addEventListener('pointerleave', () => { tvx = 0.0022; tvy = 0.004; });
+    let visible = true;
+    if ('IntersectionObserver' in window) new IntersectionObserver((en) => { visible = en[0].isIntersecting; }).observe(el);
+    if (RM) { ax = 0.4; ay = 0.9; }
+    function tick() {
+      requestAnimationFrame(tick);
+      if (!visible) return;
+      if (RM) { tvx = 0; tvy = 0; }
+      vx = lerp(vx, tvx, 0.05); vy = lerp(vy, tvy, 0.05); ax += vx; ay += vy;
+      const R = el.clientWidth / 2 - 38, cx = el.clientWidth / 2, cy = el.clientHeight / 2;
+      const sx = Math.sin(ax), cxa = Math.cos(ax), sy = Math.sin(ay), cya = Math.cos(ay);
+      items.forEach(it => {
+        const y1 = it.y * cxa - it.z * sx, z1 = it.y * sx + it.z * cxa;
+        const x2 = it.x * cya + z1 * sy, z2 = -it.x * sy + z1 * cya;
+        const depth = (z2 + 1) / 2, sc = 0.55 + depth * 0.55;
+        it.el.style.transform = `translate(-50%,-50%) translate(${(cx + x2 * R).toFixed(1)}px,${(cy + y1 * R).toFixed(1)}px) scale(${sc.toFixed(3)})`;
+        it.el.style.opacity = (0.25 + depth * 0.75).toFixed(2);
+        it.el.style.zIndex = Math.round(depth * 100);
+      });
+    }
+    tick();
+  })();
+
+  /* ---------- copy e-mail ---------- */
+  const copyBtn = $('#copy-btn');
+  if (copyBtn) copyBtn.addEventListener('click', () => {
+    const txt = $('#email').textContent.trim();
+    const done = (ok) => { $('#copy-label').textContent = ok ? 'Copié !' : 'Sélectionné'; setTimeout(() => { $('#copy-label').textContent = 'Copier'; }, 1800); };
+    const select = () => { try { const r = document.createRange(); r.selectNodeContents($('#email')); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } catch (_) {} done(false); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => done(true)).catch(select); else select();
+  });
+
+  /* ---------- nav hide/show + progress ---------- */
+  const nav = $('#nav'), prog = $('#progress');
+  let lastY = window.scrollY;
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    nav.classList.toggle('hide', y > lastY && y > 160);
+    lastY = y;
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    prog.style.transform = `scaleX(${h > 0 ? y / h : 0})`;
+  }, { passive: true });
+
+  /* ---------- project filters ---------- */
+  $$('.filter').forEach(btn => btn.addEventListener('click', () => {
+    const f = btn.dataset.filter;
+    $$('.filter').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+    $$('#pgrid .pcard').forEach(card => {
+      const show = f === 'all' || card.dataset.cat === f;
+      card.classList.toggle('is-hidden', !show);
+      if (show && hasGsap && !RM) gsap.fromTo(card, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out', overwrite: true });
+    });
+    if (window.ScrollTrigger) ScrollTrigger.refresh();
+  }));
+
+  /* ---------- case study overlay ---------- */
+  const caseEl = $('#case');
+  const order = $$('template[id^="tpl-"]').map(t => t.id.replace('tpl-', ''));
+  const groupOf = (id) => $('#tpl-' + id).dataset.group;
+  let current = null, lastFocus = null;
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+  function siblings(id) { const g = groupOf(id); return order.filter(x => groupOf(x) === g); }
+  function fillCase(id) {
+    const tpl = $('#tpl-' + id); if (!tpl) return false;
+    const list = siblings(id), idx = list.indexOf(id);
+    const content = tpl.content.cloneNode(true);
+    $('#case-title').innerHTML = tpl.dataset.title;
+    $('#case-kind span').innerHTML = tpl.dataset.kind + ' · ' + tpl.dataset.year;
+    $('#case-mono').textContent = tpl.dataset.mono || '';
+    const lead = content.querySelector('.lead');
+    $('#case-lead').textContent = lead ? lead.textContent : '';
+    if (lead) lead.remove();
+    const facts = content.querySelector('.facts');
+    $('#case-facts').innerHTML = facts ? Array.from(facts.children).map(li => `<div class="fact">${li.innerHTML}</div>`).join('') : '';
+    if (facts) facts.remove();
+    $('#case-tags').innerHTML = (tpl.dataset.tags || '').split(',').filter(Boolean).map(t => `<span>${esc(t.trim())}</span>`).join('');
+    const main = $('#case-main'); main.innerHTML = '';
+    main.appendChild(content);
+    $$('.cs', main).forEach((s, i) => { s.id = 'cs-' + id + '-' + i; });
+    $('#case-toc').innerHTML = $$('.cs', main).map(s => `<li><a href="#${s.id}" data-toc>${esc(s.querySelector('h2').textContent)}</a></li>`).join('');
+    $('#case-count').textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(list.length).padStart(2, '0');
+    const nextId = list[(idx + 1) % list.length];
+    $('#case-nextname').innerHTML = $('#tpl-' + nextId).dataset.title + ' <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>';
+    $('#case-nextlink').dataset.next = nextId;
+    $('#case-prev').dataset.go = list[(idx - 1 + list.length) % list.length];
+    $('#case-next-btn').dataset.go = nextId;
+    current = id;
+    return true;
+  }
+  function openCase(id, push) {
+    if (!fillCase(id)) return;
+    if (caseEl.hidden) { lastFocus = document.activeElement; caseEl.hidden = false; document.body.classList.add('case-open'); if (lenis) lenis.stop(); }
+    caseEl.scrollTop = 0;
+    if (push !== false) { try { history.replaceState(null, '', '#' + id); } catch (_) {} }
+    $('#case-close').focus({ preventScroll: true });
+    if (hasGsap && !RM) {
+      gsap.fromTo(caseEl, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 0.9, ease: 'expo.inOut', clearProps: 'clipPath' });
+      gsap.from('.case-hero .wrap > *', { y: 40, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.08, delay: 0.5 });
+      gsap.from('.case-hero .mono', { x: 80, opacity: 0, duration: 1.4, ease: 'expo.out', delay: 0.4 });
+      gsap.from('.case-main > .cs', { y: 40, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, delay: 0.7 });
+    }
+  }
+  function closeCase() {
+    if (caseEl.hidden) return;
+    $$('#case-main video').forEach(v => { try { v.pause(); } catch (_) {} });
+    const finish = () => { caseEl.hidden = true; document.body.classList.remove('case-open'); if (lenis) lenis.start(); try { history.replaceState(null, '', '#projets'); } catch (_) {} if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); current = null; };
+    if (hasGsap && !RM) gsap.to(caseEl, { clipPath: 'inset(0 0 100% 0)', duration: 0.6, ease: 'expo.inOut', onComplete: () => { gsap.set(caseEl, { clearProps: 'clipPath' }); finish(); } });
+    else finish();
+  }
+  $$('[data-project]').forEach(a => a.addEventListener('click', (e) => { e.preventDefault(); openCase(a.dataset.project); }));
+  $('#case-close').addEventListener('click', closeCase);
+  $('#case-prev').addEventListener('click', (e) => openCase(e.currentTarget.dataset.go));
+  $('#case-next-btn').addEventListener('click', (e) => openCase(e.currentTarget.dataset.go));
+  $('#case-nextlink').addEventListener('click', (e) => openCase(e.currentTarget.dataset.next));
+  document.addEventListener('keydown', (e) => { if (!caseEl.hidden && e.key === 'Escape') closeCase(); });
+  caseEl.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-toc]'); if (!a) return;
+    e.preventDefault(); const t = $(a.getAttribute('href')); if (t) t.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+  });
+  caseEl.addEventListener('scroll', () => {
+    const secs = $$('.case-main .cs'); let on = secs[0];
+    secs.forEach(s => { if (s.getBoundingClientRect().top < 140) on = s; });
+    $$('#case-toc a').forEach(a => a.classList.toggle('on', on && a.getAttribute('href') === '#' + on.id));
+  }, { passive: true });
+
+  /* anchors on the main page */
+  $$('a[href^="#"]:not([data-project]):not([data-toc])').forEach(a => {
+    a.addEventListener('click', (e) => {
+      const id = a.getAttribute('href'); if (id.length < 2) return;
+      const el = $(id); if (!el) return;
+      e.preventDefault(); if (!caseEl.hidden) closeCase(); scrollTo(el);
+      try { history.replaceState(null, '', id); } catch (_) {}
+    });
+  });
+
+  /* deep link: #skygarden opens the case study */
+  const initial = (location.hash || '').slice(1);
+  const deepLinked = initial && order.includes(initial);
+
+  /* ---------- GSAP: intro + scroll choreography ---------- */
+  if (!hasGsap) { loader.style.display = 'none'; window.__introDone = true; if (deepLinked) openCase(initial, false); return; }
+  gsap.registerPlugin(ScrollTrigger);
+
+  const heroEls = ['.hero-sub', '.hero-lead', '.pills .pill', '.cta-row .btn'];
+  const intro = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
+  intro
+    .from(heroChars, { yPercent: 110, rotateX: -80, opacity: 0, duration: 1.2, stagger: 0.035 })
+    .from('.hero .eyebrow', { x: -20, opacity: 0, duration: 0.8 }, '-=0.9')
+    .from(heroEls.map(s => $$(s)).flat(), { y: 30, opacity: 0, duration: 0.9, stagger: 0.06 }, '-=0.9')
+    .from('.hero-visual .tilt', { y: 70, opacity: 0, rotateY: -18, duration: 1.3 }, '-=1.1')
+    .from('.badge, .orbit-tag', { opacity: 0, duration: 0.8, stagger: 0.1 }, '-=0.7')
+    .from('#nav', { y: -24, opacity: 0, duration: 0.8 }, '-=0.8')
+    .from('.scroll-hint', { opacity: 0, duration: 0.6 }, '-=0.4');
+
+  function finishIntro() {
+    if (window.__introDone) return; window.__introDone = true;
+    gsap.killTweensOf('#loader'); loader.style.display = 'none'; if (lenis) lenis.start(); intro.play();
+    if (deepLinked) openCase(initial, false);
+  }
+  window.__finishIntro = finishIntro;
+
+  if (RM) { finishIntro(); }
+  else {
+    if (lenis) lenis.stop();
+    const counter = { v: 0 }, countEl = $('#count');
+    gsap.timeline()
+      .from('.loader-name span', { yPercent: 110, duration: 0.9, ease: 'expo.out', stagger: 0.04 })
+      .to(counter, { v: 100, duration: 1.3, ease: 'power2.inOut', onUpdate: () => { countEl.textContent = Math.round(counter.v); } }, 0.2)
+      .to('#bar', { scaleX: 1, duration: 1.3, ease: 'power2.inOut' }, 0.2)
+      .to('.loader-name span', { yPercent: -110, duration: 0.6, ease: 'expo.in', stagger: 0.03 }, '+=0.1')
+      .to('.loader-count, .loader-bar', { opacity: 0, duration: 0.3 }, '<')
+      .to('#loader', { yPercent: -100, duration: 0.9, ease: 'expo.inOut', onComplete: finishIntro }, '-=0.25');
+  }
+  if (RM) return;
+
+  splitHeads.forEach(({ el, chars }) => gsap.from(chars, { yPercent: 100, rotateX: -60, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.02, scrollTrigger: { trigger: el, start: 'top 85%' } }));
+  $$('[data-line] i').forEach(i => gsap.from(i, { scaleX: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: i, start: 'top 90%' } }));
+  $$('[data-reveal]').forEach(el => gsap.from(el, { y: 50, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
+  $$('[data-reveal-group]').forEach(g => gsap.from(Array.from(g.children), { y: 60, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.1, scrollTrigger: { trigger: g, start: 'top 85%' } }));
+  gsap.to('.hero-visual', { y: -90, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to('.hero-copy', { y: -40, opacity: 0.2, ease: 'none', scrollTrigger: { trigger: '.hero', start: '40% top', end: 'bottom top', scrub: true } });
+
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 900px)', () => {
+    const track = $('#h-track');
+    const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
+    gsap.to(track, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: '#h-pin', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 1, anticipatePin: 1, invalidateOnRefresh: true } });
+    gsap.to('#h-bar', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '#h-pin', start: 'top top', end: () => '+=' + dist(), scrub: true, invalidateOnRefresh: true } });
+    $$('.year').forEach((y, i) => gsap.from(y, { y: 80, rotate: 2 + i, opacity: 0, duration: 1, ease: 'expo.out', delay: i * 0.1, scrollTrigger: { trigger: '#h-pin', start: 'top 70%' } }));
+  });
+  mm.add('(max-width: 899px)', () => { $$('.year').forEach(y => gsap.from(y, { y: 60, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: y, start: 'top 88%' } })); });
+
+  gsap.from(sigChars, { opacity: 0, y: 20, rotate: -6, duration: 0.8, ease: 'back.out(1.6)', stagger: 0.05, scrollTrigger: { trigger: '#signature', start: 'top 85%' } });
+  gsap.from('.email-box', { scale: 0.9, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.email-box', start: 'top 90%' } });
+
+  (function marquee() {
+    const track = $('#marq'); if (!track) return;
+    track.style.animation = 'none';
+    let x = 0, boost = 0, last = performance.now();
+    ScrollTrigger.create({ onUpdate: (st) => { boost = Math.min(Math.abs(st.getVelocity()) / 600, 4); } });
+    function tick(now) {
+      requestAnimationFrame(tick);
+      const dt = Math.min((now - last) / 1000, 0.05); last = now;
+      boost = lerp(boost, 0, 0.04);
+      x -= (70 + boost * 160) * dt;
+      const half = track.scrollWidth / 2;
+      if (half > 0 && x <= -half) x += half;
+      track.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
+    }
+    requestAnimationFrame(tick);
+  })();
+
+  window.addEventListener('load', () => ScrollTrigger.refresh());
+  if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
+})();
+</script>
+</body>
+</html>
